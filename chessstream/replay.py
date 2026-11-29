@@ -31,7 +31,7 @@ def replay_video(path:Path,root:Path,region=None,interval=1.0,orientation='auto'
             if not ok:break
             if index%step:index+=1;continue
             seconds=index/fps
-            if rect is None:rect,_=detector.detect(image)
+            if rect is None:rect,_=detector.detect(image,recognize=recognizer.recognize)
             board=image
             if rect:
                 x,y,w,h=rect;board=image[y:y+h,x:x+w]

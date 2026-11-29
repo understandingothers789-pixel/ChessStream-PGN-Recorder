@@ -52,7 +52,35 @@ def checker_score(image: np.ndarray) -> float:
 
 class BoardDetector:
     """Find axis-aligned 2D stream boards. No camera/perspective assumptions."""
-    def detect(self, image: np.ndarray) -> tuple[tuple[int, int, int, int] | None, float]:
+    def detect(self, image: np.ndarray, *, recognize=None) -> tuple[tuple[int, int, int, int] | None, float]:
+        rect, score = self._detect_geometry(image)
+        if rect is None or recognize is None:
+            return rect, score
+        x, y, w, h = rect
+        primary = recognize(image[y:y+h, x:x+w])
+        if not np.all(primary.probabilities[:, 0] >= .90):
+            return rect, score
+
+        # A decorative grid or a loading placeholder can win on geometry alone.
+        # Search once outside it, then require visual evidence of both kings.
+        # A partly obscured game is not grounds for switching to another board.
+        masked = image.copy()
+        masked[y:y+h, x:x+w] = 128
+        other, other_score = self._detect_geometry(masked)
+        if other is not None:
+            ox, oy, ow, oh = other
+            if ox + ow <= x or x + w <= ox or oy + oh <= y or y + h <= oy:
+                alternative = recognize(image[oy:oy+oh, ox:ox+ow])
+                for king in ("K", "k"):
+                    label = LABELS.index(king)
+                    squares = alternative.labels == label
+                    if squares.sum() != 1 or not np.all(alternative.probabilities[squares, label] >= .80):
+                        break
+                else:
+                    return other, other_score
+        return None, score
+
+    def _detect_geometry(self, image: np.ndarray) -> tuple[tuple[int, int, int, int] | None, float]:
         h, w = validate_bgr_image(image)
         factor = min(1.0, 800 / max(h, w))
         small = cv2.resize(image, None, fx=factor, fy=factor) if factor < 1 else image
@@ -121,6 +149,7 @@ class BoardDetector:
             return None, best_score
         x, y, cw, ch = best
         x,y,cw,ch=round(x/factor),round(y/factor),round(cw/factor),round(ch/factor)
+        cw,ch=min(cw,w-x),min(ch,h-y)
         # Final few-pixel refinement operates on original pixels, not the reduced grid.
         side=round((cw+ch)/2)
         refined={(x+dx,y+dy,side+ds,side+ds) for dx in range(-3,4) for dy in range(-3,4) for ds in range(-4,5)
@@ -307,6 +336,7 @@ class ScreenshotRecognizer:
             str(model), sess_options=options,
             providers=["CPUExecutionProvider"])
         self.order = [self.MODEL_LABELS.index("1" if c == "." else c) for c in LABELS]
+        self._views: dict[bool, tuple[np.ndarray, np.ndarray]] = {}
 
     @staticmethod
     def tiles(image: np.ndarray) -> np.ndarray:
@@ -318,16 +348,40 @@ class ScreenshotRecognizer:
         board = cv2.resize(gray, (256, 256), interpolation=cv2.INTER_LINEAR) / 255
         return board.reshape(8, 32, 8, 32).transpose(0, 2, 1, 3)[::-1].reshape(64, 1024).copy()
 
-    def recognize(self, image: np.ndarray, orientation: str = "white") -> Observation:
-        values = self.session.run(["probs"], {"tiles": self.tiles(image)})[0]
-        if values.shape != (64, 13) or not np.isfinite(values).all():
+    def _infer(self, tiles: np.ndarray) -> np.ndarray:
+        values = self.session.run(["probs"], {"tiles": tiles})[0]
+        if (values.shape != (len(tiles), len(LABELS)) or not np.isfinite(values).all()
+                or np.any(values < 0) or np.any(values > 1)
+                or not np.allclose(values.sum(axis=1), 1, atol=.02)):
             raise ValueError("Bundled screenshot model returned invalid probabilities")
+        return values
+
+    def _classify(self, image: np.ndarray, *, enhanced: bool = False) -> np.ndarray:
+        tiles = self.tiles(image)
+        cached = self._views.get(enhanced)
+        if cached is None:
+            values = self._infer(tiles)
+        else:
+            old_tiles, old_values = cached
+            changed = np.any(tiles != old_tiles, axis=1)
+            if not changed.any():
+                return old_values
+            if changed.all():
+                values = self._infer(tiles)
+            else:
+                values = old_values.copy()
+                values[changed] = self._infer(tiles[changed])
+        self._views[enhanced] = tiles, values
+        return values
+
+    def recognize(self, image: np.ndarray, orientation: str = "white") -> Observation:
+        values = self._classify(image)
         if values.max(axis=1).min() < .80:
             # Dark pieces on textured backgrounds may have little contrast.
             # Retry a modest global contrast adjustment. A stronger score alone
             # is insufficient: all 64 class decisions must agree to select it.
             enhanced = np.clip((image.astype(np.float32)-127.5)*1.3+127.5, 0, 255)
-            retry = self.session.run(["probs"], {"tiles": self.tiles(enhanced)})[0]
+            retry = self._classify(enhanced, enhanced=True)
             if np.array_equal(values.argmax(axis=1), retry.argmax(axis=1)):
                 if retry.max(axis=1).min() > values.max(axis=1).min():
                     values = retry
@@ -335,6 +389,7 @@ class ScreenshotRecognizer:
                 # Disagreement is evidence of uncertainty, not permission to
                 # replace a piece with whichever view looks most confident.
                 disputed = values.argmax(axis=1) != retry.argmax(axis=1)
+                values = values.copy()
                 values[disputed] = (values[disputed] + retry[disputed]) / 2
         obs = Observation(values[:, self.order].copy())
         return obs.flipped() if orientation == "black" else obs

@@ -12,11 +12,23 @@ import re
 import cv2
 import numpy as np
 from PySide6.QtCore import QThread, Signal
-from .domain import Region, utcnow
+from .domain import Observation, Region, utcnow
 from .games import GameManager
 from .context_capture import capture_context
+from .integrity import observation_error
 from .results import EndMessageDetector,ContextStabilizer,extract_context
 from .vision import BoardDetector, TemplateRecognizer, create_recognizer, choose_orientation, checker_score
+
+
+def tracked_board_crop(image, rect):
+    """Keep invalid old geometry away from the recognizer after a layout change."""
+    if rect is None:
+        return None
+    x, y, w, h = rect
+    crop = image[y:y+h, x:x+w]
+    if crop.shape[:2] == (h, w) and checker_score(crop) >= .25:
+        return crop
+    return None
 
 
 def should_save_screenshot(settings, preview_only, save_due, position_mode, observation, stable_count):
@@ -410,9 +422,12 @@ class RecordingWorker(QThread):
                     timestamp=utcnow()
                     captured_at=time.monotonic()
                     if settings.detect_board:
-                        if image.shape != last_shape or tick-last_detect>2:
+                        crop = tracked_board_crop(image, board_rect)
+                        lost_crop = board_rect is not None and crop is None
+                        if (image.shape != last_shape or tick-last_detect >= 2
+                                or (lost_crop and tick-last_detect >= .5)):
                             previous_rect=board_rect
-                            board_rect,quality=detector.detect(image)
+                            board_rect,_=detector.detect(image,recognize=recognizer.recognize)
                             if board_rect!=previous_rect or image.shape!=last_shape:
                                 # Fullscreen can move the board without resizing the
                                 # browser client. Reacquire geometry, never game state.
@@ -425,7 +440,7 @@ class RecordingWorker(QThread):
                                     parent=window_client(self.region.tracking_window)
                                     full=np.asarray(cap.grab({k:getattr(parent,k) for k in ['left','top','width','height']}))[:,:,:3].copy()
                                     timestamp=utcnow();captured_at=time.monotonic()
-                                    found,_=detector.detect(full)
+                                    found,_=detector.detect(full,recognize=recognizer.recognize)
                                     if found:
                                         x,y,w,h=found
                                         self.region=Region(parent.left+x,parent.top+y,w,h,tracking_window=self.region.tracking_window)
@@ -433,18 +448,17 @@ class RecordingWorker(QThread):
                                         image=full[y:y+h,x:x+w].copy();source=self.region
                                         board_rect=(0,0,w,h);last_shape=image.shape;last_pixels=None
                                 except (OSError,RuntimeError):pass
-                        if board_rect:
-                            x,y,w,h=board_rect
-                            board_image=image[y:y+h,x:x+w].copy()
-                            if checker_score(board_image)<.25 and tick-last_detect>2:
-                                board_rect=None
-                        else:
-                            board_image=None
+                            crop = tracked_board_crop(image, board_rect)
+                        board_image = crop.copy() if crop is not None else None
                     else:
+                        if last_shape is not None:
+                            board_rect=None;last_shape=None;last_pixels=None
+                            stable_key=None;stable_count=0
+                            self.layout_changed()
                         board_image=image
                     if image.shape!=context_source_shape:
                         context_source_rect=None;context_source_shape=image.shape
-                    if board_rect:context_source_rect=board_rect
+                    if board_rect and board_image is not None:context_source_rect=board_rect
                     if not settings.detect_board:context_source_rect=(0,0,image.shape[1],image.shape[0])
                     context_image=image;context_rect=context_source_rect
                     context_due=((settings.read_context or settings.detect_results)
@@ -457,7 +471,13 @@ class RecordingWorker(QThread):
                                 timestamp=utcnow();captured_at=time.monotonic()
                                 if board_image is not None:
                                     cx,cy,cw,ch=context_rect
-                                    board_image=context_image[cy:cy+ch,cx:cx+cw].copy()
+                                    if settings.detect_board:
+                                        crop = tracked_board_crop(context_image, context_rect)
+                                        if crop is None:
+                                            last_detect=0.
+                                        board_image = crop.copy() if crop is not None else None
+                                    else:
+                                        board_image=context_image[cy:cy+ch,cx:cx+cw].copy()
                         except Exception:
                             logging.exception('Could not expand board context; using selected area')
                             context_image=image;context_rect=context_source_rect
@@ -468,27 +488,20 @@ class RecordingWorker(QThread):
                     if board_image is not None:
                         changed=last_pixels is None or not np.array_equal(board_image,last_pixels)
                         if changed or last_obs is None:
-                            obs=recognizer.recognize(board_image)
-                            from .integrity import observation_error
-                            if not observation_error(obs):
-                                if settings.orientation=="auto":
-                                    obs=choose_orientation(obs,self.manager.rec.board if self.manager.rec else None)
-                                elif settings.orientation=="black":
-                                    obs=obs.flipped()
-                            last_pixels=board_image.copy();last_obs=obs
-                        else:
-                            from .domain import Observation
-                            obs=Observation(last_obs.probabilities.copy(),orientation=last_obs.orientation,quality=last_obs.quality)
-                        from .integrity import observation_error
-                        if observation_error(obs):
-                            self.update.emit(self.process_observation(obs,0))
-                            last_pixels=None;last_obs=None;stable_key=None;stable_count=0
-                            self.stopping.wait(recognition_period(settings))
-                            continue
-                        obs.timestamp=timestamp
+                            raw=recognizer.recognize(board_image)
+                            if observation_error(raw):
+                                self.update.emit(self.process_observation(raw,0))
+                                last_pixels=None;last_obs=None;stable_key=None;stable_count=0
+                                self.stopping.wait(recognition_period(settings))
+                                continue
+                            last_pixels=board_image;last_obs=raw
+                        obs=Observation(last_obs.probabilities.copy(),timestamp,
+                                        last_obs.orientation,last_obs.quality)
+                        if settings.orientation=="auto":
+                            obs=choose_orientation(obs,self.manager.rec.board if self.manager.rec else None)
+                        elif settings.orientation=="black":
+                            obs=obs.flipped()
                         self.scan_context(context_image,context_rect,obs)
-                        if settings.detect_board and obs.confidence<.6 and tick-last_detect>2:
-                            board_rect=None
                         key=obs.placement()
                         stable_count=stable_count+1 if key==stable_key else 1
                         stable_key=key
@@ -522,6 +535,7 @@ class RecordingWorker(QThread):
                                         uncertain_squares=obs.uncertain_squares(max(.80,settings.min_confidence)),
                                         recognition_mode=settings.recognition_mode)
                     else:
+                        stable_key=None;stable_count=0
                         if not self.preview_only:self.manager.clear_position_recovery();self.manager.reset_settling()
                         self.manager.lifecycle.set_phase('temporarily uncertain','Board hidden or not found; current PGN preserved')
                         self.scan_context(context_image,context_rect,None)
