@@ -51,6 +51,18 @@ def test_incremental_inference_reuses_exact_tiles_and_detects_a_new_move(monkeyp
     assert batches == [64, 2]
 
 
+def test_exposure_retry_recovers_bishop_color_without_marking_it_certain():
+    image = read_board(4, size=192)
+    dim = (image * .72).astype(np.uint8)
+    _, jpeg = cv2.imencode(".jpg", dim, [cv2.IMWRITE_JPEG_QUALITY, 30])
+    observation = ScreenshotRecognizer().recognize(cv2.imdecode(jpeg, cv2.IMREAD_COLOR))
+    expected = chess.Board()
+    for move in ("f3", "e5", "g4", "Qh4#"):
+        expected.push_san(move)
+    assert observation.placement() == expected.board_fen()
+    assert "f1" in observation.uncertain_squares()
+
+
 def test_detection_skips_empty_checkerboard_for_real_position():
     screen = np.full((570, 1100, 3), 48, np.uint8)
     light = np.indices((8, 8)).sum(axis=0) % 2 == 0

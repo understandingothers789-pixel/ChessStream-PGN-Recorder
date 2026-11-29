@@ -339,14 +339,21 @@ class ScreenshotRecognizer:
         self._views: dict[bool, tuple[np.ndarray, np.ndarray]] = {}
 
     @staticmethod
-    def tiles(image: np.ndarray) -> np.ndarray:
+    def _board_luma(image: np.ndarray) -> np.ndarray:
         h, w = validate_bgr_image(image, allow_float=True)
         if min(h, w) < 80:
             raise ValueError("Board must be at least 80 pixels across")
         # Integer cvtColor rounds before resizing; retain the model's float luma.
         gray = image.astype(np.float32) @ np.array([.114, .587, .299], np.float32)
-        board = cv2.resize(gray, (256, 256), interpolation=cv2.INTER_LINEAR) / 255
+        return cv2.resize(gray, (256, 256), interpolation=cv2.INTER_LINEAR) / 255
+
+    @staticmethod
+    def _tiles_from_luma(board: np.ndarray) -> np.ndarray:
         return board.reshape(8, 32, 8, 32).transpose(0, 2, 1, 3)[::-1].reshape(64, 1024).copy()
+
+    @staticmethod
+    def tiles(image: np.ndarray) -> np.ndarray:
+        return ScreenshotRecognizer._tiles_from_luma(ScreenshotRecognizer._board_luma(image))
 
     def _infer(self, tiles: np.ndarray) -> np.ndarray:
         values = self.session.run(["probs"], {"tiles": tiles})[0]
@@ -356,8 +363,7 @@ class ScreenshotRecognizer:
             raise ValueError("Bundled screenshot model returned invalid probabilities")
         return values
 
-    def _classify(self, image: np.ndarray, *, enhanced: bool = False) -> np.ndarray:
-        tiles = self.tiles(image)
+    def _classify(self, tiles: np.ndarray, *, enhanced: bool = False) -> np.ndarray:
         cached = self._views.get(enhanced)
         if cached is None:
             values = self._infer(tiles)
@@ -374,14 +380,46 @@ class ScreenshotRecognizer:
         self._views[enhanced] = tiles, values
         return values
 
+    def _retry_exposure(self, board: np.ndarray, values: np.ndarray) -> np.ndarray:
+        weak = np.flatnonzero(values.max(axis=1) < .80)
+        if not len(weak):
+            return values
+        # Center and stretch the useful brightness range without letting a few
+        # black or white pixels set the exposure. Bound the gain on flat images.
+        dark, light = np.percentile(board, (2, 98))
+        if light - dark < .10:
+            return values
+        gain = min(2.5, .85 / (light - dark))
+        normalized = np.clip((board - float((dark + light) / 2)) * float(gain) + .5, 0, 1)
+        edges = normalized - cv2.GaussianBlur(normalized, (5, 5), .85)
+        sharpened = np.clip(normalized + .65 * edges, 0, 1)
+        sharp_scores = self._infer(self._tiles_from_luma(sharpened)[weak])
+        useful = sharp_scores.max(axis=1) >= .65
+        if not useful.any():
+            return values
+        candidates = weak[useful]
+        sharp_scores = sharp_scores[useful]
+        plain_scores = self._infer(self._tiles_from_luma(normalized)[candidates])
+        # If the unsharpened view has a clear conflicting label, sharpening
+        # may have amplified an artifact. Keep the original scores there.
+        compatible = ((plain_scores.max(axis=1) < .65)
+                      | (plain_scores.argmax(axis=1) == sharp_scores.argmax(axis=1)))
+        squares = candidates[compatible]
+        result = values.copy()
+        # A retry votes alongside the original, so a changed winner stays
+        # below the .80 high-confidence threshold.
+        result[squares] = (values[squares] + sharp_scores[compatible]) / 2
+        return result
+
     def recognize(self, image: np.ndarray, orientation: str = "white") -> Observation:
-        values = self._classify(image)
+        board = self._board_luma(image)
+        values = self._classify(self._tiles_from_luma(board))
         if values.max(axis=1).min() < .80:
             # Dark pieces on textured backgrounds may have little contrast.
             # Retry a modest global contrast adjustment. A stronger score alone
             # is insufficient: all 64 class decisions must agree to select it.
             enhanced = np.clip((image.astype(np.float32)-127.5)*1.3+127.5, 0, 255)
-            retry = self._classify(enhanced, enhanced=True)
+            retry = self._classify(self.tiles(enhanced), enhanced=True)
             if np.array_equal(values.argmax(axis=1), retry.argmax(axis=1)):
                 if retry.max(axis=1).min() > values.max(axis=1).min():
                     values = retry
@@ -391,6 +429,7 @@ class ScreenshotRecognizer:
                 disputed = values.argmax(axis=1) != retry.argmax(axis=1)
                 values = values.copy()
                 values[disputed] = (values[disputed] + retry[disputed]) / 2
+            values = self._retry_exposure(board, values)
         obs = Observation(values[:, self.order].copy())
         return obs.flipped() if orientation == "black" else obs
 
