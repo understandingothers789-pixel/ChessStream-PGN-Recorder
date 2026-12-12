@@ -1,27 +1,33 @@
 # Dead Air
 
-Five nights. Three hearts. One late-night chess broadcast that keeps going after
-the host, Mara, disappears. Morrow the kitten has taken her microphone.
+Levy unplugged his chess bot. It still wants a game. Join Morrow the kitten
+for three tapes of a fictional late-night broadcast starring Evil Levy.
 
 Open **index.html** in a modern browser. The game works offline. For a single
 downloadable file, run `python bundle.py` and open **dist/Dead-Air.html**.
 
-Play White. Night one is mate in one. Each night adds one move, up to mate
+Play White. Each tape begins with mate in one. Each night adds one move, up to mate
 in five on the final night. Click or drag a piece.
 A wrong move costs a heart and rewinds. Lose the last heart and you can retry
-that night. The arrow beneath Morrow's feed lets you ask him questions.
-Hint shows a move. The menu lets you revisit unlocked nights or play standard
-chess against a casual computer opponent. The game saves night access and
-the sound setting in browser storage where available.
+that night. Ask a question beneath the monitor to switch between Morrow and
+the bot. Select **Back to the game** to return to the previous speaker.
+Hint shows a move. Use the tape button to select a different run or revisit
+an unlocked night. Each tape has its own five puzzles, story and sign-off.
+After Night 5, choose **Next tape** to continue. The menu also offers free
+play against a casual computer opponent. The game saves unlocks per tape,
+your current night and the sound setting in browser storage where available.
 
 The game includes sudden audio and visual scares. Mute with the speaker
 button. With reduced motion enabled, wrong moves interrupt only the monitor
-and the final portrait appears as a still image.
+and the final portraits appear as still images. Both wins and losses can
+trigger scares.
 
-## The five finishes
+## Puzzle sources
 
 Each checkmate unlocks a short note about the combination you just played.
-These are the sources for the positions and the lines Morrow follows.
+The positions and defenses follow these game scores.
+
+### Tape 1 · The Upload
 
 | Night | Game | White starts on move |
 | --- | --- | --- |
@@ -36,11 +42,34 @@ Accounts differ on whether the players played out every move. For the last
 puzzle, the [PGN Mentor collection](https://www.pgnmentor.com/players/Short.zip)
 contains the full Tilburg game from round 14.
 
+### Tape 2 · Game Review
+
+The links below and for Tape 3 lead to the PGN Mentor collections used to
+replay the source games.
+
+| Night | Game | White starts on move |
+| --- | --- | --- |
+| 1 | [Capablanca vs. Marshall](https://www.pgnmentor.com/players/Marshall.zip), New York, 1910 | 43 |
+| 2 | [Pillsbury vs. Fernandez](https://www.pgnmentor.com/players/Pillsbury.zip), Germany, 1900 | 8 |
+| 3 | [Harrwitz vs. Anderssen](https://www.pgnmentor.com/players/Anderssen.zip), Breslau, 1848 | 15 |
+| 4 | [Anderssen vs. NN](https://www.pgnmentor.com/players/Anderssen.zip), Berlin, 1866 | 48 |
+| 5 | [Anderssen vs. Suhle](https://www.pgnmentor.com/players/Anderssen.zip), Breslau, 1859 | 19 |
+
+### Tape 3 · Dead Air
+
+| Night | Game | White starts on move |
+| --- | --- | --- |
+| 1 | [Pillsbury vs. Maróczy](https://www.pgnmentor.com/players/Pillsbury.zip), Paris, 1900 | 46 |
+| 2 | [Morphy vs. Carr](https://www.pgnmentor.com/players/Morphy.zip), Birmingham, 1858 | 24 |
+| 3 | [Alekhine vs. Verlinsky](https://www.pgnmentor.com/players/Alekhine.zip), Odessa, 1918 | 39 |
+| 4 | [Pillsbury vs. Moreau](https://www.pgnmentor.com/players/Pillsbury.zip), Monte Carlo, 1903 | 28 |
+| 5 | [Tal vs. Stean](https://www.pgnmentor.com/players/Tal.zip), Hastings, 1973 | 30 |
+
 ## Credits
 
 Dead Air uses the repository's GPL-3.0-or-later license. The original pixel
-art and sound are drawn and synthesized in the browser. The two monochrome
-portraits were generated from cat imagery supplied for the game.
+art and sound are drawn and synthesized in the browser. The cat scare images and the
+two Evil Levy portraits were generated from supplied reference images.
 
 - [chess.js 1.4.0](https://github.com/jhlywa/chess.js/tree/v1.4.0) supplies
   legal chess moves. Its ESM distribution is bundled as a browser script using

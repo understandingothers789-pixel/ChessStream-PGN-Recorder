@@ -193,3 +193,27 @@ dialog h2{font:44px/.96 Jersey;margin:12px 0}
   .hit #interference{display:none}
   .lost #last-heart{opacity:1;width:100%;left:0;max-height:55%;top:0;margin:0 auto}
 }
+
+/* The bot and the cat share the monitor. The interruption sits above both. */
+#levy{position:absolute;inset:0;background:#050205;width:100%;height:100%;object-fit:contain;image-rendering:auto}
+#tape:not([hidden]){font:inherit;letter-spacing:1px;color:var(--gold);background:#352131;border:1px solid #915a58;padding:3px 6px;gap:6px}
+#tape:before{content:'';width:14px;height:9px;background:radial-gradient(circle at 25% 48%,#352131 1.5px,transparent 2px),radial-gradient(circle at 75% 48%,#352131 1.5px,transparent 2px),currentColor}
+#tape:hover{color:var(--bone);border-color:var(--gold)}
+#transmission:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;background:#030205;color:var(--bone);z-index:6;overflow:hidden}
+#off-air,#reel{display:none}
+.reveal #off-air{display:block;width:100%;height:100%;object-fit:contain;position:absolute;image-rendering:auto}
+#transmission:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 4px);box-shadow:inset 0 0 12vw #000;pointer-events:none}
+#caption{font:clamp(25px,4.4vw,66px)/1.1 Terminal,monospace;text-align:center;letter-spacing:.03em;padding:.15em .5em;background:#030205df;max-width:96vw;z-index:1}
+.reveal #caption,.reel #caption{position:absolute;bottom:9%;color:#ff5c62}
+.reel #reel{display:flex;width:min(100%,135vh);height:60vh;gap:4px;justify-content:center}
+#reel img{width:49%;object-fit:cover;image-rendering:auto;filter:grayscale(1) contrast(1.35)}
+@media(max-aspect-ratio:1/1){
+  .reveal #off-air{width:145%;max-height:80vh}
+  .reel #reel{flex-direction:column;align-items:center;height:70vh}
+  #reel img{height:49%;width:min(100%,50vh);object-position:50% 30%}
+  .reel #caption{bottom:4%}
+}
+@media(max-width:1100px){
+  .meta{font-size:18px}
+  #tape:not([hidden]){padding:3px 4px}
+}

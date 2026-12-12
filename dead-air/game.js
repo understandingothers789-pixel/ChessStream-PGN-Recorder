@@ -11,92 +11,24 @@ const icons = {
 }
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
-// Use the published finishes, including their choice among equally long defenses.
-const nights = [
-  {
-    fen:'r1bk3r/p2p1pNp/n2B1n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 w - - 0 23',
-    game:'The Immortal Game',
-    credit:'Anderssen vs. Kieseritzky · London, 1851',
-    note:'In the famous ending, White gives up both rooks and the queen. Two knights hold the exits while one bishop delivers mate.',
-    intro:'Mara left her mic on. I’d turn it off, but look at these paws.',
-    question:'Where’s Mara?',
-    answer:'In the sound booth. You can wave. She can see you through the glass.',
-    misses:['Shh. You’ll wake her.', 'Did you hear that? She’s tapping on the glass.'],
-    exit:'A voice in your headphones whispers, “It’s Mara. If you can hear me, keep playing. Don’t let him know.”',
-    steps:[
-      {move:'d6e7', clue:'The knights have the exits covered. Let the bishop step in.'}
-    ]
-  },{
-    fen:'4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16',
-    game:'The Opera Game',
-    credit:'Morphy vs. Brunswick and Isouard · Paris, 1858',
-    note:'Morphy offers his queen to draw the knight away. His last two pieces, a rook and a bishop, do all the work.',
-    intro:'Your queen’s been sitting there all night. May I have her?',
-    question:'Can you hear me?',
-    answer:'Your mic’s off. I can still hear your teeth.',
-    misses:['You’re looking at the booth again.', 'One heart. It’s very loud in here.'],
-    exit:'Mara’s voice slips through the static. “He’s been practicing my voice. Whatever he says tomorrow, leave the booth shut.”',
-    steps:[
-      {move:'b3b8', reply:'d7b8', clue:'Offer the queen on the back rank. My knight has to take her.', taunt:'Thank you. Oh. Where did that rook come from?'},
-      {move:'d1d8', clue:'The knight’s gone. Run the rook straight up the open file.'}
-    ]
-  },{
-    fen:'rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9',
-    game:'Réti’s double check',
-    credit:'Réti vs. Tartakower · Vienna, 1910',
-    note:'The bishop uncovers a rook check and gives one of its own. It then mates on the very square where the queen fell.',
-    intro:'It’s me, Mara. He’s gone. Could you open the booth?',
-    question:'Prove it’s you.',
-    answer:'I know what you had for dinner. I sat under your chair.',
-    misses:['It’s cold in here. Please hurry.', 'I can fit a paw under the door. Can you see it?'],
-    exit:'Two voices say “Look down” in perfect unison. Under your chair, a red switch is tangled in a nest of fur.',
-    steps:[
-      {move:'d3d8', reply:'e8d8', clue:'Send the queen up the d-file to pull my king onto it.', taunt:'You used to bring me little presents like that.'},
-      {move:'d2g5', reply:'d8c7', clue:'Move the bishop so it checks alongside the rook.', taunt:'Two at once. Could you tell us apart?'},
-      {move:'g5d8', clue:'Bring that bishop back to the square where you left the queen.'}
-    ]
-  },{
-    fen:'1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 21',
-    game:'The Evergreen Game',
-    credit:'Anderssen vs. Dufresne · Berlin, 1852',
-    note:'One bishop drives the king across the board. Its partner, waiting all the way back on a3, delivers the last check.',
-    intro:'Feet on the floor, please. We’re live.',
-    question:'What’s the switch for?',
-    answer:'It cuts the feed. Mara used to press it with her heel when I walked on the keys.',
-    misses:['I can see your shoe in the glass.', 'Move your foot away from it. Slowly.'],
-    exit:'You press the switch. The ON AIR sign flickers. A strip of paper crawls out of the console. “One game left.”',
-    steps:[
-      {move:'a4d7', reply:'e8d7', clue:'Take the pawn in front of the king. The queen can pay for it.', taunt:'Another queen? You’re spoiling me.'},
-      {move:'d3f5', reply:'d7e8', clue:'Step off the d-file with a bishop check. Let the rook join in.', taunt:'I heard the floorboard creak.'},
-      {move:'f5d7', reply:'e8f8', clue:'Check from d7 with that same bishop.', taunt:'Please. I hate the little click it makes.'},
-      {move:'a3e7', clue:'Your other bishop has been waiting on a3 all night.'}
-    ]
-  },{
-    fen:'4r1k1/2pRP1pp/2p5/p4pN1/5Qn1/q5P1/P3PP1P/6K1 w - - 1 26',
-    game:'Philidor’s Legacy',
-    credit:'Timman vs. Short · Tilburg, 1990',
-    note:'The queen sacrifice forces Black’s own rook to shut the last escape square. Only the knight can reach inside.',
-    intro:'The audience has gone home. We could just sit here a little longer.',
-    question:'What happens if I win?',
-    answer:'Mara gets her voice back. I go back to scratching at doors.',
-    misses:['You missed on purpose. Thank you.', 'One more and we get to start over.'],
-    exit:'The booth clicks open. Mara scoops up a sleepy cream kitten. “Did he behave?” she asks. You try to say yes. You purr.',
-    steps:[
-      {move:'f4c4', reply:'g8h8', clue:'Slide the queen left until she can check along the diagonal.', taunt:'She taught me this one.'},
-      {move:'g5f7', reply:'h8g8', clue:'Check with the knight on the queen’s diagonal.', taunt:'I used to bat the knight off the table.'},
-      {move:'f7h6', reply:'g8h8', clue:'Jump to the edge. The queen and knight can check together.', taunt:'She’d put it back and let me try again.'},
-      {move:'c4g8', reply:'e8g8', clue:'Give up the queen to make my rook close the door.', taunt:'Will you do that for me?'},
-      {move:'h6f7', clue:'Back to f7. I’ve got nowhere left to go.'}
-    ]
-  }
-]
 const freeChat={question:'How long have we played?',answer:'You asked me that last winter.'}
-const defaults = {night:0,unlocked:0,sound:true}
-let saved = {...defaults}
+const saved={tape:0,night:0,cleared:tapes.map(()=>0),sound:true,outtake:false}
 try {
   const data=JSON.parse(localStorage.getItem('dead-air-v1'))
-  if(data && nights[data.night] && nights[data.unlocked]) saved={...saved,...data}
+  if(data){
+    if(Number.isInteger(data.tape) && tapes[data.tape]) saved.tape=data.tape
+    if(typeof data.sound==='boolean') saved.sound=data.sound
+    saved.outtake=data.outtake===true
+    // Older saves only recorded the highest unlocked night of the original tape.
+    saved.cleared=tapes.map(({nights},i)=>{
+      const count=data.cleared?.[i] ?? (i===0?data.unlocked:0)
+      return Number.isInteger(count)?Math.max(0,Math.min(nights.length,count)):0
+    })
+    if(Number.isInteger(data.night) && tapes[saved.tape].nights[data.night] &&
+       data.night<=saved.cleared[saved.tape]) saved.night=data.night
+  }
 } catch {}
+let nights=tapes[saved.tape].nights
 function save(){
   try {localStorage.setItem('dead-air-v1',JSON.stringify(saved))} catch {}
 }
@@ -177,15 +109,20 @@ function restoreFeed(){
   clearTimeout(interruption)
   $('visitor').hidden=true
   $('warning').textContent=''
-  $('cat').removeAttribute('aria-hidden')
+  $('cat').setAttribute('aria-hidden',!$('levy').hidden)
+  $('levy').removeAttribute('aria-hidden')
 }
 function interruptFeed(warning='[get out]'){
   $('cat').setAttribute('aria-hidden','true')
+  $('levy').setAttribute('aria-hidden','true')
   $('visitor').hidden=false
   $('warning').textContent=warning
   interruption=setTimeout(restoreFeed,2500)
 }
-function say(text, angry=false){
+function say(text, angry=false, levy=!free && !!nights[saved.night].levy){
+  $('levy').hidden=!levy
+  $('speaker').textContent=levy?'EVIL LEVY':'MORROW'
+  document.querySelector('.camera').textContent=levy?'CAM 02':'CAM 01'
   restoreFeed()
   $('words').textContent=text
   Art.react(free?2:saved.night,angry,lives)
@@ -198,8 +135,8 @@ $('reply').onclick=()=>{
   if(beforeQuestion===null){
     beforeQuestion=$('words').textContent
     tone(180,52,.9,.05,0,'triangle')
-    say((free?freeChat:nights[saved.night]).answer,!free && saved.night===2)
-    if(!free && (saved.night===0 || saved.night===3)) interruptFeed()
+    const dialogue=free?freeChat:nights[saved.night]
+    say(dialogue.answer,false,!free && !dialogue.levy)
   }else{
     say(beforeQuestion)
     beforeQuestion=null
@@ -232,17 +169,20 @@ function update(){
     cell.classList.toggle('checked',name===king)
     cell.classList.toggle('hinted',!!hint && hint.includes(name))
   }
-  $('night').textContent=free?'FREE PLAY':'NIGHT 0'+(saved.night+1)+' / 05'
+  $('tape').hidden=free
+  $('tape').textContent='TAPE 0'+(saved.tape+1)
+  $('tape').title=tapes[saved.tape].title+' · Choose tape'
+  $('night').textContent=free?'FREE PLAY':'NIGHT 0'+(saved.night+1)
   $('hearts').innerHTML=free?'':[0,1,2].map(i=>heart(i<lives)).join('')
   $('hearts').setAttribute('aria-label',lives+' lives remaining')
   const left=night.steps.length-Math.floor(hist.length/2)
   $('goal').textContent=free?'Defeat Morrow':finished?'Checkmate':('Mate in '+left+(left===1?' move':' moves'))
   $('progress').innerHTML=free?'':nights.map((_,i)=>'<span class="'+(i<=saved.night?'lit':'')+'"></span>').join('')
-  $('turn').textContent=finished?'Game over':!lives?'Signal lost':document.body.classList.contains('hit')?'Rewinding…':pending?'Morrow’s turn':king?'In check':'White to move'
+  $('turn').textContent=finished?'Game over':!lives?'Signal lost':document.body.classList.contains('hit')?'Rewinding…':pending?(night.levy&&!free?'Levy’s turn':'Morrow’s turn'):king?'In check':'White to move'
   $('log').textContent=hint?'Try '+hint[0]+' → '+hint[1]:hist.length?hist.slice(-6).join('  '):free?'Standard chess · You play White':'You play as White.'
   $('hint').disabled=$('reset').disabled=!!pending || finished || !lives
   $('reply').disabled=!!pending || finished || !lives
-  $('menu').disabled=$('help').disabled=!!pending || finished || !lives
+  $('tape').disabled=$('menu').disabled=$('help').disabled=!!pending || finished || !lives
 }
 function clearSelection(){
   moves=[];selected=null;hint=null
@@ -252,11 +192,17 @@ function clearSelection(){
   }
   replyLabel()
 }
-function start(mode=false,night=saved.night){
+function start(mode=false,night=saved.night,tape=saved.tape){
   clearTimeout(pending);pending=null;finished=false;free=mode
   document.body.classList.remove('hit','last-life','lost')
   $('interference').querySelector('.intruder')?.remove()
-  if(!free){saved.night=night;save()}
+  $('transmission').hidden=true
+  if(!free){
+    saved.tape=tape
+    saved.night=night
+    nights=tapes[tape].nights
+    save()
+  }
   lives=3;last=[];clearSelection()
   chess.load(free?ChessLib.DEFAULT_POSITION:nights[night].fen)
   say(free?'A whole game? We have all night.':nights[night].intro)
@@ -287,17 +233,33 @@ $('modal').oncancel=e=>{
   e.preventDefault()
   if(closeAction){$('modal').close();closeAction()}
 }
+function chooseTape(){
+  const back=finished?showCredits:menu
+  const buttons=tapes.map((tape,i)=>{
+    const count=saved.cleared[i]
+    const status=count===tape.nights.length?'Clear':count+'/'+tape.nights.length
+    return ['0'+(i+1)+' · '+tape.title+'  ['+status+']',()=>chooseNight(i)]
+  })
+  modal('STORY MODE','Choose tape','Each tape has five different puzzles. Your progress on each tape is saved.'+
+    (saved.outtake?'\n\nHidden outtake found.':''),[...buttons,['Back',back]],back)
+}
+function chooseNight(tape){
+  const {nights,title}=tapes[tape]
+  const buttons=nights.slice(0,saved.cleared[tape]+1).map((night,i)=>
+    ['Night 0'+(i+1)+' · Mate in '+night.steps.length,()=>start(false,i,tape)])
+  modal('TAPE 0'+(tape+1),title,'Clear a night to unlock the next one.',[...buttons,['Back',chooseTape]],chooseTape)
+}
 function menu(){
   modal('DEAD AIR','Game menu','',[
     ['Resume'],[free?'Story mode':'Free play',()=>start(!free)],
-    ['Choose night',()=>modal('STORY MODE','Choose night','Clear a night to unlock the next one.',
-      [...nights.slice(0,saved.unlocked+1).map((night,i)=>['Night 0'+(i+1)+' · Mate in '+night.steps.length,()=>start(false,i)]),['Back',menu]],menu)]
+    ['Choose tape',chooseTape],['Choose night',()=>chooseNight(saved.tape)]
   ],()=>{})
 }
+$('tape').onclick=chooseTape
 $('menu').onclick=menu
 $('help').onclick=()=>modal('FIELD NOTES','How to play',free?
   'Play a full game against Morrow. You are White. Checkmate wins. Standard chess rules apply.\n\nSelect a piece and a highlighted square, or drag to move. Hint suggests a move.':
-  'Survive five nights against Morrow. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece to move. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move for free. Open the menu for a full chess game.',
+  'Three tapes. Five nights each. Tap the tape number to switch runs. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece to move. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move. Ask a question to switch cameras. The menu also offers free play.',
   [['Got it']],()=>{})
 $('reset').onclick=()=>modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>start(free)],['Cancel']],()=>{})
 function currentStep(){
@@ -378,13 +340,91 @@ function loseHeart(){
       tone(580,48,1.25,.05,0,'sawtooth')
       tone(605,43,1.1,.05,.04,'triangle')
       tone(81,25,1.8,.11)
-      pending=setTimeout(()=>{
-        pending=null
-        update()
-        modal('SIGNAL LOST','Morrow found you','You hear your own voice welcome the next caller. Your mouth is closed.',[['Retry night',()=>start()],['Free play',()=>start(true)]])
-      },1250)
+      pending=setTimeout(lostEnding,1250)
     },320)
   },950)
+}
+// Only a finished game can start a transmission. Keep input locked through
+// the last cue and let start() cancel the single outstanding timer.
+function transmission(secret,onEnd){
+  const tape=tapes[saved.tape]
+  const layer=$('transmission')
+  const cues=secret?[
+    ['black','◀◀  REWIND     00:00:00',1350],
+    ['reel','TAKE 00   /   DO NOT AIR',1600],
+    ['reel','MORROW   “Did they lose on purpose?”',2500],
+    ['reel','EVIL LEVY   “They always do.”',2100],
+    ['black','CAM 03   /   YOUR SIDE OF THE GLASS',1600],
+    ['reveal','Smile. You’re the next host.',1900]
+  ]:[
+    ['black',tape.signOff,1650],
+    ['black','',500],
+    ['reveal',tape.reveal,1900]
+  ]
+  document.body.classList.remove('lost')
+  layer.hidden=false
+  function run(){
+    if(!cues.length){
+      layer.hidden=true
+      layer.className=''
+      pending=null
+      onEnd()
+      return
+    }
+    const [scene,caption,ms]=cues.shift()
+    layer.className=scene
+    $('caption').textContent=caption
+    if(scene==='reveal'){
+      staticBurst(1.1)
+      tone(670,41,1.5,.057,0,'sawtooth')
+      tone(691,42,1.65,.05,.035,'triangle')
+      tone(90,27,1.85,.09)
+    }else if(scene==='reel'){
+      staticBurst(.16)
+      tone(180,80,.6,.035)
+    }else if(secret){
+      tone(110,1100,1.15,.035,0,'triangle')
+    }
+    pending=setTimeout(run,ms)
+  }
+  run()
+}
+function lostEnding(){
+  pending=null
+  update()
+  const actions=[['Retry night',()=>start()],['Free play',()=>start(true)]]
+  if(saved.night!==nights.length-1){
+    modal('SIGNAL LOST','Morrow found you','You hear your own voice welcome the next caller. Your mouth is closed.',actions)
+    return
+  }
+  transmission(true,()=>{
+    saved.outtake=true
+    save()
+    modal('SECRET ENDING · TAKE 00','The replacement','Levy lifts the headphones off your ears. “You’re free,” he says. Then he puts them on the other you, still sitting at the board.',actions)
+  })
+}
+function clearNight(){
+  const night=nights[saved.night]
+  const finale=saved.night===nights.length-1
+  saved.cleared[saved.tape]=Math.max(saved.cleared[saved.tape],saved.night+1)
+  save()
+  say(finale?'That’s a wrap.':'Cut.')
+  tone(220,220,.8);tone(329,329,.8,.04,.2);tone(440,440,1,.05,.4)
+  pending=setTimeout(()=>{
+    pending=null
+    if(!finale){
+      modal('NIGHT 0'+(saved.night+1)+' CLEAR','Checkmate',night.exit,
+        [['Next night',()=>start(false,saved.night+1)],['Replay',()=>start()]],null,night)
+      return
+    }
+    transmission(false,showCredits)
+  },800)
+}
+function showCredits(){
+  const next=(saved.tape+1)%tapes.length
+  const night=nights[saved.night]
+  modal('TAPE 0'+(saved.tape+1)+' · OFF AIR','You survived',night.exit,
+    [[next?'Next tape':'Play again',()=>start(false,0,next)],['Choose tape',chooseTape]],null,night)
 }
 function ending(){
   finished=true;update()
@@ -402,13 +442,7 @@ function ending(){
       [['Play again',()=>start(true)],['Story mode',()=>start(false)]])
     return
   }
-  const done=saved.night===nights.length-1
-  saved.unlocked=Math.max(saved.unlocked,Math.min(4,saved.night+1));save()
-  say(['Hush.','Oh.','Meow.','Don’t.','Goodnight, Mara.'][saved.night])
-  tone(220,220,.8);tone(329,329,.8,.04,.2);tone(440,440,1,.05,.4)
-  setTimeout(()=>modal(done?'06:00 AM · OFF AIR':'NIGHT 0'+(saved.night+1)+' CLEAR',done?'You survived':'Checkmate',nights[saved.night].exit,
-    done?[['Play again',()=>start(false,0)],['Free play',()=>start(true)]]:
-      [['Next night',()=>start(false,saved.night+1)],['Replay',()=>start()]],null,nights[saved.night]),750)
+  clearNight()
 }
 function play(move){
   const step=free?null:currentStep()

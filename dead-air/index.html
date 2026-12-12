@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="vendor/chess-1.4.0.js"></script>
   <script defer src="art.js"></script>
+  <script defer src="tapes.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
@@ -38,6 +39,7 @@
         <div class="case">
           <div class="screen">
             <canvas id="cat" width="192" height="126" aria-label="Morrow, a wide-eyed cream tabby kitten in a live video feed"></canvas>
+            <img id="levy" src="assets/levy.webp" alt="The Evil Levy bot stares into the camera" hidden>
             <img id="visitor" src="assets/interruption.webp" alt="A ghostly cat stares through the static" hidden>
             <span id="warning" role="status"></span>
             <div class="live"><span></span>LIVE</div><div class="camera">CAM 01</div>
@@ -45,13 +47,13 @@
           <div class="dial"><div></div><span></span><span></span><span></span></div>
         </div>
         <div class="dialogue">
-          <div class="name">MORROW <canvas id="wave" height="16" width="60"></canvas></div>
+          <div class="name"><span id="speaker">MORROW</span> <canvas id="wave" height="16" width="60"></canvas></div>
           <p id="words" aria-live="polite"></p>
           <button id="reply"></button>
         </div>
       </section>
       <section class="mission">
-        <div class="meta"><span id="night"></span><div id="hearts"></div></div>
+        <div class="meta"><button id="tape" title="Choose tape"></button><span id="night"></span><div id="hearts"></div></div>
         <h2 id="goal"></h2>
         <div id="progress"></div>
         <div id="log" aria-live="polite"></div>
@@ -61,6 +63,11 @@
   <div id="interference" aria-hidden="true">
     <img id="last-heart" src="assets/last-heart.webp" alt="">
   </div>
+  <section id="transmission" hidden aria-live="polite">
+    <img id="off-air" src="assets/off-air.webp" alt="">
+    <div id="reel"><img src="assets/levy.webp" alt=""><img src="assets/interruption.webp" alt=""></div>
+    <div id="caption"></div>
+  </section>
   <dialog id="modal" aria-labelledby="title">
     <div id="kicker"></div><h2 id="title"></h2><div id="message"></div>
     <section id="archive" aria-label="Chess history" hidden>

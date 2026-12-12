@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parent
 
 def build():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    for portrait in ("assets/interruption.webp", "assets/last-heart.webp"):
+    for portrait in ("assets/interruption.webp", "assets/last-heart.webp",
+                     "assets/levy.webp", "assets/off-air.webp"):
         image = b64encode((ROOT / portrait).read_bytes()).decode("ascii")
         html = html.replace(portrait, "data:image/webp;base64," + image)
     styles = (ROOT / "style.css").read_text(encoding="utf-8")
@@ -19,7 +20,7 @@ def build():
 
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{styles}</style>")
     scripts = []
-    for filename in ("vendor/chess-1.4.0.js", "art.js", "game.js"):
+    for filename in ("vendor/chess-1.4.0.js", "art.js", "tapes.js", "game.js"):
         html = html.replace(f'  <script defer src="{filename}"></script>\n', "")
         script = (ROOT / filename).read_text(encoding="utf-8")
         scripts.append(f"<script>{script}</script>")
