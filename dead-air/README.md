@@ -18,6 +18,20 @@ or **Next tape** to continue. The menu also offers free play against a casual
 computer opponent. The game saves unlocks per tape, your current night and
 audio settings in browser storage where available.
 
+## Midnight Run
+
+Choose **Midnight Run** in the game menu for five puzzles drawn from the
+three tapes. Each round adds one move to the required mate. You have three
+hearts for the entire run and no hints. Finish with all three hearts to
+see the perfect escape. Your best number of puzzles cleared is saved
+separately. Returning to story mode restores your tape and night.
+
+## Sights and sounds
+
+Watch the edge of the forest or the space above the board. A cat sometimes
+walks past, pauses and turns to look at you. Reduced motion shows a still
+glimpse instead. The fluttering purr rises or falls in pitch after a mistake.
+
 During puzzles, hover a selected piece over the wrong enemy piece and the
 TV fills with snow and hisses. Even the right piece can have the wrong
 target. Move away to end the warning without losing a heart. Play the wrong

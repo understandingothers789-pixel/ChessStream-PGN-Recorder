@@ -142,6 +142,122 @@ const Art = (() => {
   landscape()
   window.addEventListener('resize',landscape)
 
+  // A separate low-resolution strip lets the cat disappear behind the
+  // cabinet without repainting the forest or intercepting board input.
+  const path=canvas('crossing'), pen=path.getContext('2d')
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  let walkTimer
+  function hideVisitor(){
+    clearInterval(walkTimer)
+    path.hidden=true
+  }
+  window.addEventListener('resize',hideVisitor)
+  function visit(){
+    const gutter=canvas('frame').getBoundingClientRect().left
+    const side=gutter>=112
+    const right=Math.random()<.5
+    const title=document.querySelector('h1').getBoundingClientRect()
+    const nav=document.querySelector('nav').getBoundingClientRect()
+    const narrow=nav.left-title.right<52
+    const width=side?gutter:narrow?innerWidth:nav.left-title.right
+    const height=side?Math.min(width*.73,innerHeight*.16):narrow?25:title.height
+    path.height=40
+    path.width=Math.round(width*40/height)
+    Object.assign(path.style,{
+      width:width+'px',height:height+'px',
+      left:(side?(right?innerWidth-width:0):narrow?0:title.right)+'px',
+      top:(side?innerHeight*.786-height*.875:narrow?50:title.top+6)+'px'
+    })
+    const pale=Math.random()<(side ? .24 : .48)
+    const reverse=Math.random()<.5
+    const stop=path.width*(.4+Math.random()*.23)
+    const stride=Math.min(95,Math.max(30,path.width/3))
+    const approach=(stop+14)/stride, pause=1.5+Math.random()*1.4
+    const start=performance.now()
+    const {box,oval,line,glow}=tools(pen)
+    const fur=pale?'#b88778':'#100b18',shade=pale?'#6b464b':'#080510'
+    const rim=pale?'#f3cfac':'#cc5e4b',eye=pale?'#230c19':'#ffcc70'
+    function paint(){
+      const t=(performance.now()-start)/1000
+      const rest=motion.matches
+      const travel=rest?0:Math.min(0,t-approach)+Math.max(0,t-approach-pause)
+      const x=stop+travel*stride
+      if((rest && t>pause) || x>path.width+47){hideVisitor();return}
+      const turn=rest?1:Math.max(0,Math.min(1,(t-approach)*3,(approach+pause-t)*3))
+      const phase=travel*stride*Math.PI/13
+      const lift=Math.round(Math.abs(Math.sin(phase)))
+      pen.clearRect(0,0,path.width,40)
+      pen.save()
+      if(reverse){pen.translate(path.width,0);pen.scale(-1,1)}
+      pen.translate(Math.round(x),0)
+      glow(-9,22,27,'#ec46433d')
+      oval(-10,36,22,1,'#08040d88')
+      // Tail curls behind the hips. Opposite paws take the weight in pairs.
+      let tx=-21,ty=23
+      for(let j=1;j<=19;j++){
+        const a=-21-j+3*Math.sin(j*.23+t*2), b=23-j*.95+3*Math.sin(j*.28+t*2)
+        line(tx,ty-1,a,b-1,rim,2)
+        line(tx,ty,a,b,fur,3)
+        tx=a;ty=b
+      }
+      for(const far of [true,false])for(const back of [true,false]){
+        const angle=phase+(far===back?0:Math.PI)
+        const hip=(back?-20:-3)+(far?2:0)
+        const foot=hip+Math.round(5*Math.sin(angle))
+        const y=33-(travel?Math.round(3*Math.max(0,Math.cos(angle))):0)
+        const knee=hip+(back?-2:1)+Math.round(2*Math.sin(angle))
+        const color=far?shade:fur
+        line(hip,23,knee,28,color,3)
+        line(knee,28,foot,y,color,2)
+        box(foot,y,4,2,color)
+        if(!far){
+          line(knee+2,28,foot+2,y,rim)
+          box(foot+2,y,2,1,rim)
+        }
+      }
+      pen.translate(0,-lift)
+      oval(-13,22,14,6,rim)
+      oval(-13,23,14,6,fur)
+      oval(-4,21,7,7,fur)
+      // Rotate from profile through three-quarter view to a direct stare.
+      pen.translate(Math.round(2-4*turn),Math.round(16-2*turn))
+      for(const d of [-1,1]){
+        for(let j=0;j<8;j++){
+          const edge=d*(9-Math.floor(j/3))
+          line(edge,-12+j,edge-d*j,-12+j,rim)
+          if(j>1)line(edge,-11+j,edge-d*(j-1),-11+j,fur)
+        }
+      }
+      oval(0,-1,10,8,rim)
+      oval(0,0,10,8,fur)
+      const nose=Math.round(10*(1-turn))
+      oval(nose,3,3,2,fur)
+      box(nose-1,2,2,1,'#d27672')
+      for(const d of [-1,1]){
+        if(d===1 && turn<.35)continue
+        const ex=d<0?Math.round(4-8*turn):Math.round(10-6*turn)
+        const radius=turn>.7?3:2
+        glow(ex,0,8,'#ff302977')
+        oval(ex,0,radius+1,radius+1,shade)
+        oval(ex,0,radius,radius,eye)
+        box(ex,-2,1,5,pale?'#ff4343':'#380c22')
+        box(ex-1,-1,1,1,'#fff6cf')
+        line(nose+3*d,4,nose+10*d,3,rim)
+        line(nose+3*d,5,nose+9*d,7,rim)
+      }
+      if(turn>.9){
+        line(-4,4,-2,6,shade)
+        line(4,4,2,6,shade)
+        box(-2,6,5,1,shade)
+        for(const d of [-1,1])box(3*d,5,1,2,'#ffdfaf')
+      }
+      pen.restore()
+    }
+    path.hidden=false
+    paint()
+    walkTimer=setInterval(paint,motion.matches?250:50)
+  }
+
   // Each sprite is mirrored across its center, except for the knight.
   const sprites = {
     p: [
@@ -389,5 +505,5 @@ const Art = (() => {
       angryUntil=angry?talkUntil-.8:0
     }
   }
-  return {pieces, react:portrait()}
+  return {pieces, visit, hideVisitor, react:portrait()}
 })()

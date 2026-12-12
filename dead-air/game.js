@@ -12,7 +12,7 @@ const icons = {
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
 const freeChat={question:'How long have we played?',answer:'You asked me that last winter.'}
-const saved={tape:0,night:0,cleared:tapes.map(()=>0),sound:true,music:true,outtake:false}
+const saved={tape:0,night:0,cleared:tapes.map(()=>0),sound:true,music:true,outtake:false,best:0}
 try {
   const data=JSON.parse(localStorage.getItem('dead-air-v1'))
   if(data){
@@ -20,6 +20,7 @@ try {
     if(typeof data.sound==='boolean') saved.sound=data.sound
     if(typeof data.music==='boolean') saved.music=data.music
     saved.outtake=data.outtake===true
+    if(Number.isInteger(data.best) && data.best>=0 && data.best<=5)saved.best=data.best
     // Older saves only recorded the highest unlocked night of the original tape.
     saved.cleared=tapes.map(({nights},i)=>{
       const count=data.cleared?.[i] ?? (i===0?data.unlocked:0)
@@ -29,7 +30,7 @@ try {
        data.night<=saved.cleared[saved.tape]) saved.night=data.night
   }
 } catch {}
-let nights=tapes[saved.tape].nights
+let nights=tapes[saved.tape].nights, round=saved.night, run=null
 function save(){
   try {localStorage.setItem('dead-air-v1',JSON.stringify(saved))} catch {}
 }
@@ -81,7 +82,7 @@ document.addEventListener('click',unlockAudio,true)
 document.addEventListener('keydown',unlockAudio,true)
 document.addEventListener('pointerdown',unlockAudio,true)
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)audio?.suspend()
+  if(document.hidden){Art.hideVisitor();audio?.suspend()}
   else enableAudio()
 })
 $('sound').onclick=()=>{
@@ -140,23 +141,23 @@ function interruptFeed(warning=''){
   if(warning)interruption=setTimeout(restoreFeed,2500)
   return face
 }
-function say(text, angry=false, levy=!free && !!nights[saved.night].levy){
+function say(text, angry=false, levy=!free && !!nights[round].levy){
   $('levy').hidden=!levy
   $('speaker').textContent=levy?'EVIL LEVY':'MITTENS'
   document.querySelector('.camera').textContent=levy?'CAM 02':'CAM 01'
   if(!randomSnow && !hoverSnow)restoreFeed()
   $('words').textContent=text
-  Art.react(free?2:saved.night,angry,lives)
+  Art.react(free?2:round,angry,lives)
 }
 let beforeQuestion=null
 function replyLabel(){
-  $('reply').textContent=beforeQuestion!==null?'Back to the game':(free?freeChat:nights[saved.night]).question
+  $('reply').textContent=beforeQuestion!==null?'Back to the game':(free?freeChat:nights[round]).question
 }
 $('reply').onclick=()=>{
   if(beforeQuestion===null){
     beforeQuestion=$('words').textContent
     tone(180,52,.9,.05,0,'triangle')
-    const dialogue=free?freeChat:nights[saved.night]
+    const dialogue=free?freeChat:nights[round]
     say(dialogue.answer,false,!free && !dialogue.levy)
   }else{
     say(beforeQuestion)
@@ -169,7 +170,7 @@ function heart(full){
 }
 function update(){
   const hist=chess.history()
-  const night=nights[saved.night]
+  const night=nights[round]
   const king=chess.isCheck()?chess.findPiece({type:'k',color:chess.turn()})[0]:null
   for(const [name,cell] of Object.entries(squares)){
     const piece=chess.get(name)
@@ -190,21 +191,23 @@ function update(){
     cell.classList.toggle('checked',name===king)
     cell.classList.toggle('hinted',!!hint && hint.includes(name))
   }
-  $('tape').hidden=free
+  $('tape').hidden=free || !!run
   $('tape').textContent='TAPE 0'+(saved.tape+1)
   $('tape').title=tapes[saved.tape].title+' · Choose tape'
-  $('night').textContent=free?'FREE PLAY':'NIGHT 0'+(saved.night+1)
+  $('night').textContent=free?'FREE PLAY':(run?'MIDNIGHT  0':'NIGHT 0')+(round+1)
   $('hearts').innerHTML=free?'':[0,1,2].map(i=>heart(i<lives)).join('')
   $('hearts').setAttribute('aria-label',lives+' lives remaining')
   const left=night.steps.length-Math.floor(hist.length/2)
   $('goal').textContent=free?'Defeat Mittens':finished?'Checkmate':('Mate in '+left+(left===1?' move':' moves'))
-  $('progress').innerHTML=free?'':nights.map((_,i)=>'<span class="'+(i<=saved.night?'lit':'')+'"></span>').join('')
+  $('progress').innerHTML=free?'':nights.map((_,i)=>'<span class="'+(i<=round?'lit':'')+'"></span>').join('')
   const rewinding=document.body.matches('.hit,.firing')
   const opponent=night.levy&&!free?'Levy’s turn':'Mittens’ turn'
   $('turn').textContent=finished?'Game over':!lives?'Signal lost':rewinding?'Rewinding…':
     pending?opponent:king?'In check':'White to move'
   $('log').textContent=hint?'Try '+hint[0]+' → '+hint[1]:hist.length?hist.slice(-6).join('  '):free?'Standard chess · You play White':'You play as White.'
-  $('hint').disabled=$('reset').disabled=!!pending || finished || !lives
+  $('reset').disabled=!!pending || finished || !lives
+  $('hint').disabled=!!run || $('reset').disabled
+  $('reply').hidden=!!run
   $('reply').disabled=!!pending || finished || !lives
   $('tape').disabled=$('menu').disabled=$('help').disabled=!!pending || finished || !lives
 }
@@ -217,7 +220,8 @@ function clearSelection(){
   }
   replyLabel()
 }
-function start(mode=false,night=saved.night,tape=saved.tape){
+function start(mode=false,night=saved.night,tape=saved.tape,challenge=null){
+  Art.hideVisitor()
   stopPurr()
   clearTimeout(pending);pending=null;finished=false;free=mode
   Signal.clear()
@@ -226,15 +230,19 @@ function start(mode=false,night=saved.night,tape=saved.tape){
   document.body.classList.remove('hit','last-life','lost','firing')
   $('interference').replaceChildren()
   $('transmission').hidden=true
-  if(!free){
+  run=challenge
+  round=night
+  nights=run || tapes[tape].nights
+  if(!free && !run){
     saved.tape=tape
     saved.night=night
-    nights=tapes[tape].nights
     save()
   }
-  lives=3;last=[];clearSelection()
+  if(!run || !round)lives=3
+  document.body.classList.toggle('last-life',lives===1)
+  last=[];clearSelection()
   chess.load(free?ChessLib.DEFAULT_POSITION:nights[night].fen)
-  if(!free && nights[night].purr)playPurr()
+  if(!free && !run && nights[night].purr)playPurr()
   say(free?'A whole game? We have all night.':nights[night].intro)
   update()
 }
@@ -280,22 +288,60 @@ function chooseNight(tape){
     ['Night 0'+(i+1)+' · Mate in '+night.steps.length,()=>start(false,i,tape)])
   modal('TAPE 0'+(tape+1),title,'Clear a night to unlock the next one.',[...buttons,['Back',chooseTape]],chooseTape)
 }
+// Each slot draws from the same mate distance on all three tapes. The
+// challenge owns its route and round, leaving the story bookmark untouched.
+function runPrompt(back,restart=false){
+  modal('MIDNIGHT RUN · BEST '+saved.best+'/5',restart?'Restart run?':'Midnight Run',
+    'Five random puzzles. Mate in one through five. Three hearts for the whole run. No hints. Your story progress is kept.',
+    [[run?'New run':'Start run',newRun],['Back',back]],back)
+}
+const runLines=[
+  'Five locks on the door. Let’s see if we can get through before she does.',
+  'I heard her collar in the stairwell. She lost that collar years ago.',
+  'Keep playing. I’ll hold the latch.',
+  'Something is sliding a paw under the door. I can see it on both sides.',
+  'Last lock. When it opens, take my paw. Check which side it’s on first.'
+]
+let lastRoute
+function newRun(){
+  const route=runLines.map(()=>Math.floor(Math.random()*tapes.length))
+  if(lastRoute && route.every((t,i)=>t===lastRoute[i])){
+    const i=Math.floor(Math.random()*route.length)
+    route[i]=(route[i]+1)%tapes.length
+  }
+  lastRoute=route
+  const challenge=route.map((t,i)=>({
+    ...tapes[t].nights[i],levy:false,intro:runLines[i],
+    misses:['She heard that.', 'There’s a claw in the keyhole.']
+  }))
+  start(false,0,saved.tape,challenge)
+}
+function finishRun(won){
+  const count=won?run.length:round
+  const text=won?(lives===3?'You slip out without a scratch. On the walk home, your shadow stops to lick its paw.':
+    'The door opens. You take my paw. Halfway down the stairs you feel a second paw slip into your other hand.'):
+    'The scratching stops. Under the door, a paw slides you the key. It’s warm.'
+  modal('MIDNIGHT RUN · '+count+'/5 · BEST '+saved.best+'/5',
+    !won?'Caught':lives===3?'Perfect escape':'You escaped',text,
+    [['New run',newRun],['Story mode',()=>start()]],null,won?run[round]:null)
+}
 function menu(){
   modal('DEAD AIR','Game menu','',[
-    ['Resume'],[free?'Story mode':'Free play',()=>start(!free)],
+    ['Resume'],free || run?['Story mode',()=>start()]:['Free play',()=>start(true)],
+    ['Midnight Run',()=>runPrompt(menu)],
     ['Choose tape',chooseTape],['Choose night',()=>chooseNight(saved.tape)],
     [saved.music?'Mute music':'Enable music',()=>{saved.music=!saved.music;save();menu()}]
   ],()=>{})
 }
 $('tape').onclick=chooseTape
 $('menu').onclick=menu
-$('help').onclick=()=>modal('FIELD NOTES','How to play',free?
+$('help').onclick=()=>run?runPrompt(()=>{}):modal('FIELD NOTES','How to play',free?
   'Play a full game against Mittens. You are White. Checkmate wins. Standard chess rules apply.\n\nSelect a piece and a highlighted square, or drag to move. Hint suggests a move.':
   'Three tapes. Five nights each. Tap the tape number to switch runs. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece to move. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move. Ask a question to switch cameras. The menu also offers free play.',
   [['Got it']],()=>{})
-$('reset').onclick=()=>modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>start(free)],['Cancel']],()=>{})
+$('reset').onclick=()=>run?runPrompt(()=>{},true):modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>start(free)],['Cancel']],()=>{})
 function currentStep(){
-  return nights[saved.night].steps[chess.history().length/2]
+  return nights[round].steps[chess.history().length/2]
 }
 function value(move){
   const costs={p:1,n:3,b:3,r:5,q:9,k:0}
@@ -347,7 +393,7 @@ function stopPurr(){
   purrSource?.stop()
   purrSource=null
 }
-function playPurr(delay=0,rate=1){
+function playPurr(delay=0,rate=1,endRate=rate){
   stopPurr()
   if(!audio || !saved.sound){
     purrPending=true
@@ -356,9 +402,11 @@ function playPurr(delay=0,rate=1){
   purrBuffer??=makePurr(audio)
   purrSource=audio.createBufferSource()
   purrSource.buffer=purrBuffer
-  purrSource.playbackRate.value=rate
+  const at=audio.currentTime+delay
+  purrSource.playbackRate.setValueAtTime(rate,at)
+  purrSource.playbackRate.exponentialRampToValueAtTime(endRate,at+1.25)
   purrSource.connect(audio.destination)
-  purrSource.start(audio.currentTime+delay)
+  purrSource.start(at)
 }
 // The same two taps identify the kitten at the glass and return after the cut.
 function glassTaps(delay){
@@ -371,10 +419,11 @@ let missCount=0
 function loseHeart(target){
   stopPurr()
   lives--
-  // Cycle through small tuning changes, including across retries.
-  const pitch=[1,.91,1.07,.95,1.04][missCount++%5]
+  // Keep the flutter recognizable but change its register and direction.
+  const pitches=[1,1.58,.68,1.31,.79]
+  const pitch=pitches[missCount++%pitches.length]
   document.body.classList.toggle('last-life',lives===1)
-  say(lives?nights[saved.night].misses[2-lives]:'I heard you tap back.',true)
+  say(lives?nights[round].misses[2-lives]:'Did you hear that?',true)
   if(target){
     const duration=700
     document.body.classList.add('firing')
@@ -391,10 +440,8 @@ function loseHeart(target){
 function scare(pitch){
   document.body.classList.add('hit')
   const face=interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
-  if(lives===2){
-    glassTaps(.42)
-    playPurr(.68,pitch)
-  }
+  if(lives===2)glassTaps(.42)
+  playPurr(lives===2 ? .68 : .24,pitch,pitch>1 ? .76 : 1.53)
   const ghost=face.cloneNode(false)
   // On the last miss the new face appears on the TV first, then takes over.
   if(lives)ghost.className='intruder'
@@ -435,10 +482,10 @@ function transmission(secret,onEnd){
   const cues=secret?[
     ['black','◀◀  REWIND     00:00:00',1350],
     ['reel','TAKE 00   /   DO NOT AIR',1600],
-    ['reel','MITTENS   “Who tapped back?”',2500],
-    ['reel','EVIL LEVY   “The one in the chair.”',2100],
-    ['black','CAM 03   /   YOUR SIDE OF THE GLASS',1600],
-    ['reveal','Which chair?',1900]
+    ['reel','MITTENS   “I tapped twice.”',2500,glassTaps],
+    ['reel','EVIL LEVY   “Watch who answers.”',2100],
+    ['black','REPLAY   /   YOUR HANDS ARE STILL',1600,glassTaps],
+    ['reveal','Your reflection taps back.',1900]
   ]:[
     ['black',tape.signOff,1650],
     ['black','',500],
@@ -446,7 +493,7 @@ function transmission(secret,onEnd){
   ]
   document.body.classList.remove('lost')
   layer.hidden=false
-  function run(){
+  function nextCue(){
     if(!cues.length){
       layer.hidden=true
       art.hidden=true
@@ -455,9 +502,10 @@ function transmission(secret,onEnd){
       onEnd()
       return
     }
-    const [scene,caption,ms]=cues.shift()
+    const [scene,caption,ms,sound]=cues.shift()
     layer.className=scene
     $('caption').textContent=caption
+    sound?.(.55)
     if(scene==='reveal'){
       staticBurst(1.1)
       tone(670,41,1.5,.057,0,'sawtooth')
@@ -470,13 +518,15 @@ function transmission(secret,onEnd){
     }else if(secret){
       tone(110,1100,1.15,.035,0,'triangle')
     }
-    pending=setTimeout(run,ms)
+    pending=setTimeout(nextCue,ms)
   }
-  run()
+  nextCue()
 }
 function lostEnding(){
+  stopPurr()
   pending=null
   update()
+  if(run){finishRun(false);return}
   const actions=[['Retry night',()=>start()],['Free play',()=>start(true)]]
   if(saved.night!==nights.length-1){
     modal('SIGNAL LOST','Mittens found you','You take your hands off the board. In the dark glass, your reflection keeps playing. It looks up only when you tap twice.',actions)
@@ -485,11 +535,11 @@ function lostEnding(){
   transmission(true,()=>{
     saved.outtake=true
     save()
-    modal('SECRET ENDING · TAKE 00','The replacement','You get up. The other you stays seated, waiting for the next player. You tap twice on the glass. Your reflection turns up the volume.',actions)
+    modal('SECRET ENDING · TAKE 00','The replacement','Your reflection stands up and walks away from the board. You try to follow, but your palms hit glass. From inside the screen, you watch your double switch off the light.',actions)
   })
 }
 function clearNight(){
-  const night=nights[saved.night]
+  const night=nights[round]
   const finale=saved.night===nights.length-1
   saved.cleared[saved.tape]=Math.max(saved.cleared[saved.tape],saved.night+1)
   save()
@@ -507,7 +557,7 @@ function clearNight(){
 }
 function showCredits(){
   const next=(saved.tape+1)%tapes.length
-  const night=nights[saved.night]
+  const night=nights[round]
   modal('TAPE 0'+(saved.tape+1)+' · OFF AIR','You survived',night.exit,
     [[next?'Next tape':'Play again',()=>start(false,0,next)],['Choose tape',chooseTape],
      ['Replay ending',()=>transmission(false,showCredits)]],null,night)
@@ -529,6 +579,16 @@ function ending(){
       [['Play again',()=>start(true)],['Story mode',()=>start(false)]])
     return
   }
+  if(run){
+    saved.best=Math.max(saved.best,round+1)
+    save()
+    tone(220,440,.6)
+    if(round===run.length-1)finishRun(true)
+    else modal('MIDNIGHT RUN · '+(round+1)+'/5','Checkmate',
+      lives===1?'One heart left. You hear a collar bell just outside the door.':lives+' hearts left. The scratching has moved one door closer.',
+      [['Next night',()=>start(false,round+1,saved.tape,run)]],null,run[round])
+    return
+  }
   clearNight()
 }
 function play(move){
@@ -547,7 +607,8 @@ function play(move){
       last=[result.from,result.to];pending=null
       tone(200,60,.18,.08,0,'triangle')
       if(chess.isGameOver()){ending();return}
-      if(!free) say(step.taunt)
+      if(run) say(['One claw through the gap.', 'Two.', 'Three.', 'She’s turning the key.'][chess.history().length/2-1])
+      else if(!free) say(step.taunt)
       else if(result.captured) say('That one goes under the sofa.')
       else if(chess.isCheck()) say('Check. I can hear your king breathing.')
       else if(chess.history().length%10===0) say('Did the sun always take this long?')
@@ -589,10 +650,19 @@ function syncSnow(){
     })
   }
 }
+let quietSeconds=5
+setInterval(()=>{
+  if(document.hidden || locked() || !$('crossing').hidden)return
+  if(quietSeconds>0){quietSeconds--;return}
+  if(Math.random()<.045){
+    Art.visit()
+    quietSeconds=12
+  }
+},1000)
 function rollSnow(){
   if(free || locked() || document.hidden || randomSnow)return
   // Use the original night index throughout, even as the mate counter drops.
-  if(Math.random()>=2**saved.night/100)return
+  if(Math.random()>=2**round/100)return
   randomSnow=true
   syncSnow()
   snowTimeout=setTimeout(()=>{
