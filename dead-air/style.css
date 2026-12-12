@@ -47,8 +47,8 @@ main{display:grid;grid-template-columns:var(--size) var(--rail);gap:var(--gap);a
 #frame em:nth-of-type(3){bottom:2px;right:2px}
 #frame em:nth-of-type(4){bottom:2px;left:2px}
 #board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);height:100%;box-shadow:0 0 0 4px #120e19;user-select:none}
-.square{position:relative;padding:0;background:#d9b792;color:#65465a;line-height:1}
-.square.dark{background:#785362;color:#f5d0a0}
+.square{position:relative;padding:0;background:var(--light,#d9b792);color:#553349;line-height:1}
+.square.dark{background:var(--dark,#785362);color:#ffe1b9}
 .square:before{position:absolute;content:'';inset:0;box-shadow:inset 0 0 12px #32112520}
 .square:hover:before{background:#ffdfa124}
 .square img,.drag{position:absolute;pointer-events:none;user-select:none;width:92%;height:92%;bottom:8%;left:4%;filter:drop-shadow(0 3px 0 #2c132654)}
@@ -325,3 +325,109 @@ dialog h2{font:44px/.96 Jersey;margin:12px 0}
 @media(min-width:801px) and (max-width:1000px){
   h1{font-size:36px}
 }
+
+/* Bone, ash, dusk, rust, and the final red hour. Highlights win over wear. */
+#frame[data-night="2"]{--light:#d5b5a8;--dark:#715267;--stud:#dc998a;--wood:#402938}
+#frame[data-night="3"]{--light:#d4a5a0;--dark:#6c4460;--stud:#ff7072;--wood:#502339}
+#frame[data-night="4"]{--light:#e4a190;--dark:#743b52;--stud:#ff4a44;--wood:#631a31}
+#frame[data-night="5"]{--light:#ec9983;--dark:#7d3047;--stud:#ff3025;--wood:#80172c}
+#frame{background-color:var(--wood,#362632)}
+#frame em{background:var(--stud,#d2a476)}
+#frame[data-night="3"] em,#frame[data-night="4"] em,#frame[data-night="5"] em{
+  border-color:#43172b;box-shadow:0 0 8px 2px var(--stud)
+}
+#frame:is([data-night="4"],[data-night="5"]){border-color:#b35250 #6d2336 #4d192c #9d3745}
+#frame[data-night="5"]{box-shadow:0 0 0 3px #280617,0 0 36px #fc1d305e,inset 0 0 14px #ff171b80}
+#board{isolation:isolate}
+#board:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:var(--wear) center/100% 100%}
+.square img,.square span,.square.legal:after{z-index:2}
+
+/* The OBS scene crops around the centre of this exact aspect ratio. Only
+   the play surface is zoomed, so pointer events and the signal canvas use
+   the same viewport coordinates in all three layouts. */
+#studio{display:contents}
+html[data-layout]{background:#050308;overflow:hidden}
+[data-layout] body{
+  position:fixed;inset:0;margin:auto;min-height:0;width:var(--capture-width);height:var(--capture-height);
+  overflow:clip
+}
+[data-layout] :is(#land,#interference,#transmission:not([hidden])),[data-layout] body:before,[data-layout] body:after{
+  position:absolute;inset:0;width:100%;height:100%
+}
+[data-layout] #studio{
+  display:block;position:absolute;inset:0;zoom:var(--scale);font-size:28px;
+  --size:912px;--rail:466px
+}
+[data-layout] :is(header,main,aside,.play){display:contents}
+[data-layout] :is(h1,nav,#frame,.controls,.monitor,.mission){position:absolute;margin:0}
+[data-layout] h1{left:34px;top:54px;font-size:72px;gap:16px;line-height:.86}
+[data-layout] h1 b{display:block;font-size:60px}
+[data-layout] #logo{width:84px;height:81px}
+[data-layout] nav{top:965px;left:70px;gap:24px}
+[data-layout] nav button{font-size:26px;padding:10px}
+[data-layout] nav button span{display:inline}
+[data-layout] i svg{width:25px;height:25px}
+[data-layout] #frame{left:452px;top:46px;width:var(--size);padding:21px}
+[data-layout] #frame em{width:12px;height:12px}
+[data-layout] .square span{font-size:25px}
+[data-layout] .controls{left:452px;top:982px;width:var(--size);gap:16px;min-height:48px}
+[data-layout] .controls button{font-size:27px;gap:10px;padding:9px 21px}
+[data-layout] .turn{font-size:32px;gap:10px}
+[data-layout] :is(.turn svg,.controls i){display:flex}
+[data-layout] .monitor{left:1406px;top:46px;width:var(--rail);height:702px;display:flex;flex-direction:column}
+[data-layout] .case{padding:14px 14px 0;background:#403042;border-bottom:4px solid #120d18}
+[data-layout] .screen{width:100%;border-width:6px}
+[data-layout] .dial{display:flex;height:30px}
+[data-layout] .live{font-size:21px;gap:6px;padding:2px 6px}
+[data-layout] .live span{width:8px;height:8px}
+[data-layout] .camera{font-size:18px}
+[data-layout] #warning{font-size:25px;bottom:5%}
+[data-layout] :is(.dialogue,.mission){padding:26px}
+[data-layout] .name{font-size:32px}
+[data-layout] #words{font-size:38px;line-height:1.07;height:auto;margin-top:12px}
+[data-layout] #reply{font-size:28px;min-height:42px;height:auto;gap:9px;padding-top:10px}
+[data-layout] .mission{display:block;left:1406px;top:787px;width:var(--rail);height:247px}
+[data-layout] .meta{font-size:26px}
+[data-layout] #hearts svg{width:31px;height:29px}
+[data-layout] #goal{font-size:53px;margin:18px 0}
+[data-layout] #progress{display:flex}
+[data-layout] #log{font-size:28px;margin-top:19px;max-width:100%;text-align:left}
+[data-layout] dialog{
+  zoom:var(--dialog-scale);width:425px;max-height:calc(.94 * var(--capture-height) / var(--dialog-scale));padding:23px
+}
+[data-layout] .lost dialog{margin:auto}
+[data-layout] #signal{
+  clip-path:inset(calc((100% - var(--capture-height))/2) calc((100% - var(--capture-width))/2))
+}
+[data-layout] #caption{font-size:calc(var(--capture-height)*.05);max-width:90%;text-wrap:balance}
+[data-layout] .reel #reel{height:60%;width:85%}
+
+[data-layout="shorts"] #studio{--size:920px;--rail:920px}
+[data-layout="shorts"] h1{top:39px;left:528px;font-size:74px;gap:18px}
+[data-layout="shorts"] h1 b{font-size:64px}
+[data-layout="shorts"] .mission{left:520px;top:173px;width:448px;height:145px;padding:14px 20px}
+[data-layout="shorts"] .meta{font-size:27px;letter-spacing:1px}
+[data-layout="shorts"] #goal{font-size:52px;margin:6px 0 10px}
+[data-layout="shorts"] #log{position:absolute;top:1510px;left:-472px;width:920px;max-width:none;font-size:34px;margin:0}
+[data-layout="shorts"] #frame{left:48px;top:350px}
+[data-layout="shorts"] .monitor{
+  display:grid;grid-template-columns:388px 1fr;left:48px;top:1306px;height:312px
+}
+[data-layout="shorts"] .case{display:flex;flex-direction:column;justify-content:center;border-bottom:0}
+[data-layout="shorts"] .dialogue{padding:19px 22px}
+[data-layout="shorts"] .name{font-size:34px}
+[data-layout="shorts"] #words{font-size:41px;line-height:1;margin-top:9px}
+[data-layout="shorts"] #reply{font-size:30px}
+[data-layout="shorts"] .controls{left:48px;top:1757px}
+[data-layout="shorts"] .controls button{font-size:34px}
+[data-layout="shorts"] .turn{font-size:38px}
+[data-layout="shorts"] nav{top:1838px;left:48px}
+[data-layout="shorts"] nav button{font-size:32px}
+[data-layout="shorts"] .reveal #caption,[data-layout="shorts"] .reel #caption{
+  top:auto;bottom:18%;font-size:calc(var(--capture-width)*.056)
+}
+[data-layout="shorts"] #caption{font-size:calc(var(--capture-width)*.07);max-width:82%}
+[data-layout="shorts"] .reveal .ending-art:not([hidden]){width:100%;max-height:65%}
+[data-layout="shorts"] .reel #reel{flex-direction:column;align-items:center;height:55%}
+[data-layout="shorts"] #reel img{height:49%;width:100%;object-position:50% 30%}
+[data-layout="shorts"] #interference img{width:100%;left:0}

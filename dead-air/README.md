@@ -19,6 +19,21 @@ After Night 5, choose **Replay ending** to see that tape’s final image again
 or **Next tape** to continue. The menu also offers free play against a casual
 computer opponent.
 
+## Recording layouts
+
+Open **Game menu → Layout** to choose **YouTube · 16:9**, **Shorts · 9:16**
+or **Auto · Fit window**. The fixed layouts center the game for OBS, with
+a camera area to the left in landscape and above the board in portrait.
+See [Recording instructions](RECORDING.md) for the matching OBS scenes.
+
+To build a private copy from a Chess V6 LiveKing scene collection with
+Aitum Vertical, run `python obs_scenes.py Chess_V600_LiveKing.json Mittens-OBS.json`.
+Use a new output filename. Keep personal OBS exports out of version control.
+
+Each tape and Midnight Run use five increasingly weathered boards. The
+night controls the art even as the number of moves remaining drops.
+The original silhouettes and move highlights carry through all five styles.
+
 ## Story progress
 
 Clear a night with all three hearts and without using a hint to earn a star.

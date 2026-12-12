@@ -38,7 +38,7 @@ function readProgress(data){
 }
 let stored
 try {stored=JSON.parse(localStorage.getItem('dead-air-v1'))} catch {}
-const saved={...readProgress(stored??{}),sound:stored?.sound!==false,music:stored?.music!==false}
+const saved={...readProgress(stored??{}),layout:stored?.layout,sound:stored?.sound!==false,music:stored?.music!==false}
 let assisted=false
 function nightId(){return saved.tape+'-'+saved.night}
 function checkpoint(turns){
@@ -176,6 +176,7 @@ function say(text, angry=false, levy=!free && !!nights[round].levy){
   document.querySelector('.camera').textContent=levy?'CAM 02':'CAM 01'
   if(!randomSnow && !hoverSnow)restoreFeed()
   $('words').textContent=text
+  $('words').scrollTop=0
   Art.react(free?2:round,angry,lives)
 }
 let beforeQuestion=null
@@ -197,6 +198,7 @@ $('reply').onclick=()=>{
 function heart(full){
   return '<svg aria-hidden="true" viewBox="0 0 13 12" shape-rendering="crispEdges"><path fill="'+(full?'#fc4052':'#483040')+'" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/>'+(full?'<path fill="#ffa08e" d="M2 2h3v1H3v2H2z"/>':'')+'</svg>'
 }
+let pieceSet
 function update(){
   const hist=chess.history()
   const night=nights[round]
@@ -208,7 +210,7 @@ function update(){
       cell.querySelector('img')?.remove()
       if(piece){
         const img=new Image()
-        img.src=Art.pieces[key];img.alt='';img.draggable=false
+        img.src=pieceSet[key];img.alt='';img.draggable=false
         cell.append(img)
       }
       cell.dataset.piece=key
@@ -266,6 +268,15 @@ function start(mode=false,night=saved.night,tape=saved.tape,challenge=null){
   run=challenge
   round=night
   nights=run || tapes[tape].nights
+  const level=free?0:round
+  const skin=Art.skin(level)
+  if(pieceSet!==skin.pieces){
+    pieceSet=skin.pieces
+    $('frame').dataset.night=level+1
+    board.style.setProperty('--wear',skin.wear)
+    // Pieces that didn't move between puzzles also need the new palette.
+    for(const cell of Object.values(squares))delete cell.dataset.piece
+  }
   if(!free && !run){
     saved.tape=tape
     saved.night=night
@@ -448,11 +459,42 @@ $('save-file').onchange=async event=>{
       start(false,progress.night,progress.tape)
     }]],transferMenu)
 }
+const layouts={video:[1920,1080],shorts:[1080,1920]}
+function fitLayout(){
+  const root=document.documentElement
+  const format=layouts[saved.layout]
+  if(!Array.isArray(format)){
+    delete root.dataset.layout
+    return
+  }
+  const [width,height]=format
+  const scale=Math.min(innerWidth/width,innerHeight/height)
+  root.dataset.layout=saved.layout
+  root.style.setProperty('--scale',scale)
+  root.style.setProperty('--capture-width',width*scale+'px')
+  root.style.setProperty('--capture-height',height*scale+'px')
+  root.style.setProperty('--dialog-scale',Math.min(scale*(saved.layout==='shorts'?2:1.35),2))
+}
+function chooseLayout(){
+  const options=[['auto','Auto · Fit window'],['video','YouTube · 16:9'],['shorts','Shorts · 9:16']]
+  modal('RECORDING','Layout','For OBS, choose the matching scene and put Brave in full screen (F11). The black margins stay outside the recording.',
+    [...options.map(([id,label])=>[(id===(saved.layout||'auto')?'✓ ':'')+label,()=>{
+      saved.layout=id
+      save()
+      fitLayout()
+      Art.hideVisitor()
+      Art.landscape()
+    }]),['Back',menu]],menu)
+}
+fitLayout()
+Art.landscape()
+window.addEventListener('resize',fitLayout)
 function menu(){
   modal('MITTENS IS WATCHING','Game menu','',[
     ['Resume'],free || run?['Story mode',()=>start()]:['Free play',()=>start(true)],
     ['Midnight Run',()=>runPrompt(menu)],['Tape archive',archiveMenu],
     ['Choose tape',chooseTape],['Choose night',()=>chooseNight(saved.tape)],
+    ['Layout',chooseLayout],
     [saved.music?'Mute music':'Enable music',()=>{saved.music=!saved.music;save();menu()}]
   ],()=>{})
 }
