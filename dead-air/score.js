@@ -96,3 +96,27 @@ function startScore(audio,readState){
   schedule()
   setInterval(schedule,100)
 }
+
+// Two microphones pick up the same breath, with a slight path delay.
+// A purr pulses around 25 Hz. Each pulse excites a soft, raspy resonance.
+function makePurr(audio){
+  const rate=audio.sampleRate
+  const buffer=audio.createBuffer(2,Math.round(rate*4.8),rate)
+  const left=buffer.getChannelData(0),right=buffer.getChannelData(1)
+  const lag=Math.round(.012*rate)
+  let phase=0,air=0
+  const smooth=1-Math.exp(-2*Math.PI*540/rate)
+  for(let i=0;i<left.length;i++){
+    const t=i/rate
+    const breath=Math.sin(2*Math.PI*t/2.4)
+    const speed=25+1.7*breath+.38*Math.sin(13*t)
+    phase=(phase+speed/rate)%1
+    air+=smooth*(Math.random()*2-1-air)
+    const throat=Math.sin(phase*2*Math.PI*4)+.38*Math.sin(phase*2*Math.PI*7)
+    const pulse=Math.exp(-phase*4)*Math.min(1,phase*22)
+    const volume=(.24+.76*Math.abs(breath))*Math.min(1,t*4,(4.8-t)*3)
+    left[i]=volume*pulse*(.105*throat+.24*air)
+    right[i]=.34*left[i]+.66*(left[i-lag]||0)
+  }
+  return buffer
+}

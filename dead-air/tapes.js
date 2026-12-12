@@ -158,6 +158,7 @@ const tapes = [
         game:'The second rook',
         credit:'Anderssen vs. Suhle · Breslau, 1859',
         note:'The queen and first rook clear a path down the g-file. The last rook crosses from a1 and takes the opposing queen for mate.',
+        purr:true,
         intro:'Listen to the replay. You can hear her purring on both microphones.',
         question:'Mittens, where are you?',
         answer:'Inside the smile. When it opens a little, you can see my paw.',

@@ -46,6 +46,7 @@ function enableAudio(){
     }))
   }
   if(audio.state==='suspended') audio.resume()
+  if(purrPending)playPurr()
 }
 function tone(hz,end,duration,volume=0.04,delay=0,type='sine'){
   if (!saved.sound || !audio) return
@@ -202,6 +203,7 @@ function clearSelection(){
   replyLabel()
 }
 function start(mode=false,night=saved.night,tape=saved.tape){
+  stopPurr()
   clearTimeout(pending);pending=null;finished=false;free=mode
   Signal.clear()
   clearInterval(snowClock)
@@ -217,6 +219,7 @@ function start(mode=false,night=saved.night,tape=saved.tape){
   }
   lives=3;last=[];clearSelection()
   chess.load(free?ChessLib.DEFAULT_POSITION:nights[night].fen)
+  if(!free && nights[night].purr)playPurr()
   say(free?'A whole game? We have all night.':nights[night].intro)
   update()
 }
@@ -323,6 +326,24 @@ function staticBurst(seconds){
   source.connect(filter).connect(audio.destination)
   source.start()
 }
+let purrBuffer,purrSource,purrPending=false
+function stopPurr(){
+  purrPending=false
+  purrSource?.stop()
+  purrSource=null
+}
+function playPurr(delay=0){
+  stopPurr()
+  if(!audio || !saved.sound){
+    purrPending=true
+    return
+  }
+  purrBuffer??=makePurr(audio)
+  purrSource=audio.createBufferSource()
+  purrSource.buffer=purrBuffer
+  purrSource.connect(audio.destination)
+  purrSource.start(audio.currentTime+delay)
+}
 // The same two taps identify the kitten at the glass and return after the cut.
 function glassTaps(delay){
   for(const time of [delay,delay+.23]){
@@ -331,6 +352,7 @@ function glassTaps(delay){
   }
 }
 function loseHeart(target){
+  stopPurr()
   lives--
   document.body.classList.toggle('last-life',lives===1)
   say(lives?nights[saved.night].misses[2-lives]:'I heard you tap back.',true)
@@ -350,7 +372,10 @@ function loseHeart(target){
 function scare(){
   document.body.classList.add('hit')
   const face=interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
-  if(lives===2)glassTaps(.42)
+  if(lives===2){
+    glassTaps(.42)
+    playPurr(.68)
+  }
   const ghost=face.cloneNode(false)
   // On the last miss the new face appears on the TV first, then takes over.
   if(lives)ghost.className='intruder'
@@ -469,6 +494,7 @@ function showCredits(){
      ['Replay ending',()=>transmission(false,showCredits)]],null,night)
 }
 function ending(){
+  stopPurr()
   finished=true;update()
   if(free){
     const win=chess.isCheckmate() && chess.turn()==='b'
