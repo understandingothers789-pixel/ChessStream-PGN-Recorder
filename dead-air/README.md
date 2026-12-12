@@ -3,8 +3,8 @@
 Levy unplugged his chess bot. It still wants a game. Join Mittens the kitten
 for three tapes of a fictional late-night broadcast starring Evil Levy.
 
-Open **index.html** in a modern browser. The game works offline. For a single
-downloadable file, run `python bundle.py` and open **dist/Mittens-Is-Watching.html**.
+[**Download Mittens.html**](https://github.com/understandingothers789-pixel/ChessStream-PGN-Recorder/raw/refs/heads/game/dead-air/dead-air/downloads/Mittens.html?download=1) and double-click the saved file in Brave. The game works offline.
+Developers can rebuild **downloads/Mittens.html** with `python bundle.py`.
 
 Play White. Each tape begins with mate in one. Each night adds one move, up to mate
 in five on the final night. Click or drag a piece. To play by keyboard, tab to the
@@ -38,20 +38,25 @@ The original silhouettes and move highlights carry through all five styles.
 
 ## TV facecam
 
-In **☰ → Settings**, enable **Show my face on restart**, select a camera and
-set the duration from 0.5 to 5 seconds. **Test on TV** plays the effect once.
-The default is one second. The feature starts disabled. The game requests
-video only and keeps no recording. Press Escape to skip.
+1. Start [ChessKingTattoo 6.1.0](https://github.com/understandingothers789-pixel/ChessKingTattoo/tree/v6.1.0) and OBS as usual. Double-click **Mittens.html** in your normal Brave profile. Allow local network access if prompted.
+2. In **☰ → Settings**, select **ChessKingTattoo**. In the filter click **Copy Mittens key**. Paste it into the game, check **Remember for this file** if desired, then click **Pair**. Keep the key private.
+3. Turn on **Show my face on restart** and click **Test on TV**. The cameo lasts one second by default, adjustable from 0.5 to 5 seconds. Escape skips it.
+4. Next time, start the filter and OBS and double-click the same file. The filter supplies the processed video directly. OBS can keep using the existing Chess Potter source.
 
-On Windows, run `py -3.12 Mittens.py` with the bundled game beside it
-as `Mittens.html` to use the existing ChessKingTattoo 6.0.7 native feed.
-See [Direct camera instructions](DIRECT.txt). The local launcher uses the
-Python standard library and reads the published BGRA frames on demand.
+Discovery checks the local service without requesting frames. Pairing tests one signed request.
+If the feed is unavailable, a short burst of static returns you to the game.
+Try another restart when the filter is running. A webcam requires explicit selection.
 
-For the [ChessKingTattoo](https://github.com/understandingothers789-pixel/ChessKingTattoo)
-feed, see [OBS Virtual Camera setup](RECORDING.md#put-your-face-on-the-in-game-tv).
-Add `--facecam` to the collection generator command to route the Chess Potter
-source into OBS Virtual Camera in a separate **+ Mittens TV** collection.
+Pairing is session-only unless you opt in. Remembered keys are encrypted in local
+browser storage using a non-exportable key scoped to this file path. Only open
+trusted copies. Replacing a file at the same path can give it access to the pairing.
+**Forget pairing** removes the local credential. Moving the file, clearing browser
+data, private browsing or revoking the key may require pairing again. Game save
+exports omit pairing credentials.
+
+The bundled client comes from [ChessKingTattoo 6.1.0](https://github.com/understandingothers789-pixel/ChessKingTattoo/blob/v6.1.0/checks/mittens-client.js).
+With Node and Playwright installed, run `node checks/tattoo.cjs` after building
+to exercise the download against simulated camera endpoints.
 
 ## Story progress
 

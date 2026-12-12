@@ -6,14 +6,14 @@ const Cameo=(()=>{
   const snow=tv.querySelector('canvas'), status=tv.querySelector('span')
   const form=el('camera-settings'), device=el('device'), find=el('find-cameras')
   const enabled=el('cameo-on'), duration=el('duration'), info=el('camera-info')
-  const native=document.documentElement.hasAttribute('data-native')
+
   const feed=document.createElement('canvas')
   feed.hidden=true
   feed.style.imageRendering='auto'
   snow.after(feed)
   function resetList(){
     device.replaceChildren(new Option('Default camera',''))
-    if(native)device.add(new Option('ChessKingTattoo · Direct','native'))
+    device.add(new Option('ChessKingTattoo','tattoo'))
   }
   let session=null, search=0
   const release=stream=>stream?.getTracks().forEach(track=>track.stop())
@@ -25,9 +25,9 @@ const Cameo=(()=>{
   }[error?.name] || 'No camera signal. Check your video source.')
 
   function setup(settings,save){
-    const id=typeof settings.device==='string'?settings.device:''
+    const id=settings.device==='native'?'tattoo':settings.device
     resetList()
-    if(id && id!=='native')device.add(new Option('Saved camera',id))
+    if(id && id!=='tattoo')device.add(new Option('Saved camera',id))
     device.value=id
     enabled.checked=settings.on===true
     duration.value=settings.seconds || 1
@@ -39,9 +39,16 @@ const Cameo=(()=>{
       save()
     }
     el('seconds').textContent=duration.value+' s'
-    enabled.onchange=device.onchange=duration.oninput=change
-    info.textContent='For ChessKingTattoo, set OBS Virtual Camera to the Chess Potter camera source, then select OBS Virtual Camera here.'
-    if(native)info.textContent='Direct uses the running ChessKingTattoo filter. No OBS Virtual Camera or camera permission needed.'
+    function source(){
+      const paired=device.value==='tattoo'
+      el('pairing').hidden=!paired
+      find.hidden=paired
+      if(paired)Pairing.ready.then(()=>{if(!form.hidden && device.value==='tattoo')Pairing.report()})
+      else info.textContent='Find webcams requests camera access. Video only.'
+    }
+    enabled.onchange=duration.oninput=change
+    device.onchange=()=>{search++;find.disabled=false;Pairing.cancel();source();change()}
+    source()
     form.hidden=false
     async function list(ask){
       const ticket=++search
@@ -65,7 +72,7 @@ const Cameo=(()=>{
         const selected=device.value
         resetList()
         cams.forEach((d,i)=>device.add(new Option(d.label || 'Camera '+(i+1),d.deviceId)))
-        if(selected && selected!=='native' && !cams.some(d=>d.deviceId===selected))device.add(new Option('Saved camera · unavailable',selected))
+        if(selected && selected!=='tattoo' && !cams.some(d=>d.deviceId===selected))device.add(new Option('Saved camera · unavailable',selected))
         device.value=selected
         if(ask)info.textContent='Select a source, then test it on the TV.'
       }catch(error){
@@ -75,9 +82,9 @@ const Cameo=(()=>{
       }
     }
     find.onclick=()=>list(true)
-    list(false)
+
   }
-  function closeSettings(){search++;form.hidden=true}
+  function closeSettings(){Pairing.cancel();search++;form.hidden=true}
   function end(){
     if(!session)return
     const current=session
@@ -108,6 +115,13 @@ const Cameo=(()=>{
       video.onplaying=video.onerror=null
       release(video.srcObject)
       video.srcObject=null
+      if(current.stopFeed){
+        status.textContent=''
+        snow.hidden=false
+        current.silence=Signal.tune(snow,audio)
+        after(240,end)
+        return
+      }
       status.textContent=typeof error==='string'?error:message(error)
       after(1900,end)
     }
@@ -129,36 +143,53 @@ const Cameo=(()=>{
     }
     async function direct(){
       const controller=new AbortController()
+      const {signal}=controller
       let next
-      current.stopFeed=()=>{controller.abort();clearTimeout(next)}
       const ctx=feed.getContext('2d')
-      async function draw(){
-        try{
-          const response=await fetch('/frame',{method:'POST',signal:controller.signal,
-            headers:{'X-Mittens':location.pathname.slice(1)}})
-          if(!response.ok){
-            const reason=await response.text()
-            if(!controller.signal.aborted)fail(reason)
-            return
-          }
-          const data=await response.arrayBuffer()
-          if(controller.signal.aborted)return
-          const header=new DataView(data)
-          const w=header.getUint16(0,true),h=header.getUint16(2,true)
-          if(feed.width!==w || feed.height!==h){feed.width=w;feed.height=h}
-          ctx.putImageData(new ImageData(new Uint8ClampedArray(data,4),w,h),0,0)
-          if(feed.hidden){feed.hidden=false;begin()}
-          next=setTimeout(draw,33)
-        }catch{
-          if(!controller.signal.aborted)fail('Reopen Start-Mittens.cmd')
-        }
+      const closed=()=>session!==current || current.failed || signal.aborted
+      current.stopFeed=()=>{
+        controller.abort()
+        clearTimeout(next)
+        ctx.clearRect(0,0,feed.width,feed.height)
       }
-      await draw()
+      after(1800,fail)
+      try{
+        await Pairing.ready
+        if(closed())return
+        const found=await TattooCamera.available(signal)
+        if(closed())return
+        Pairing.status(found)
+        if(!found || !Pairing.secret)return fail()
+        const read=await TattooCamera.connect(Pairing.secret)
+        if(closed())return
+        async function draw(){
+          if(closed())return
+          try{
+            const bitmap=await read(signal)
+            try{
+              if(closed())return
+              if(bitmap){
+                if(feed.width!==bitmap.width)feed.width=bitmap.width
+                if(feed.height!==bitmap.height)feed.height=bitmap.height
+                ctx.drawImage(bitmap,0,0)
+                if(feed.hidden){feed.hidden=false;begin()}
+              }
+            }finally{bitmap?.close()}
+            next=setTimeout(draw,bitmap?34:50)
+          }catch(error){
+            if(closed())return
+            Pairing.status(true,error.message==='Pair ChessKingTattoo again'?
+              'Pair again with a fresh Mittens key.':'Camera unavailable. Try again.')
+            fail()
+          }
+        }
+        draw()
+      }catch{if(!closed())fail()}
     }
     tv.hidden=false
     status.textContent='Connecting…'
     after(8000,fail)
-    if(native && settings.device==='native')return direct()
+    if(['tattoo','native'].includes(settings.device))return direct()
     try{
       const source=settings.device?{deviceId:{exact:settings.device}}:true
       const stream=await navigator.mediaDevices.getUserMedia({video:source,audio:false})
@@ -175,6 +206,6 @@ const Cameo=(()=>{
   tv.onclick=end
   document.addEventListener('keydown',e=>{if(e.key==='Escape')end()})
   document.addEventListener('visibilitychange',()=>{if(document.hidden)end()})
-  window.addEventListener('pagehide',end)
+  window.addEventListener('pagehide',()=>{Pairing.cancel();end()})
   return {show,end,setup,closeSettings,get active(){return session!==null}}
 })()

@@ -30,26 +30,14 @@ and recording hotkeys alone.
 
 ## Put your face on the in-game TV
 
-1. Start ChessKingTattoo as usual. Check that the Chess Potter camera in OBS
-   shows the filtered picture. Keep the filter running.
-2. In the **+ Mittens TV** collection the virtual camera is set to **Source**
-   with **LIVE | FACECAM — Chess Potter Native Camera** selected. To use your
-   existing collection instead, use the gear by **Start Virtual Camera** and
-   choose those settings. Program output would show the game inside itself.
-3. Click **Start Virtual Camera**. Open **☰ → Settings** in the game. If
-   needed, click **Find cameras** and allow camera access in Brave.
-4. Pick **OBS Virtual Camera** and use **Test on TV**. You can also select a
-   webcam directly if it is available. Turn on **Show my face on restart**
-   and set the duration. Settings save as you change them.
-5. Confirm a restart. Your face appears for the selected time. A brief burst
-   of static hands the TV back to Mittens or the bot. Tap the TV or press
-   Escape to skip. The game releases its video stream after the cut.
-   OBS Virtual Camera keeps running until you stop it in OBS.
+1. Start [ChessKingTattoo 6.1.0](https://github.com/understandingothers789-pixel/ChessKingTattoo/tree/v6.1.0) and OBS as usual. Double-click **Mittens.html** in your normal Brave profile. Allow local network access if prompted.
+2. In **☰ → Settings**, select **ChessKingTattoo**. In the filter click **Copy Mittens key**. Paste it into the game, check **Remember for this file** if desired, then click **Pair**. Keep the key private.
+3. Turn on **Show my face on restart** and click **Test on TV**. The cameo lasts one second by default, adjustable from 0.5 to 5 seconds. Escape skips it.
+4. Next time, start the filter and OBS and double-click the same file. The filter supplies the processed video directly. OBS can keep using the existing Chess Potter source.
 
-For just the TV appearance, hide the separate camera and gold frame in
-the recording scene. The virtual camera should still target the camera
-source. Test before recording. If you see the whole game inside the TV,
-stop the virtual camera and check its output type.
+Discovery checks the local service without requesting frames. Pairing tests one signed request.
+If the feed is unavailable, a short burst of static returns you to the game.
+Try another restart when the filter is running. A webcam requires explicit selection.
 
 ## Framing and sound
 

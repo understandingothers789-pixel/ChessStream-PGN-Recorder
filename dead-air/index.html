@@ -12,6 +12,8 @@
   <script defer src="tapes.js"></script>
   <script defer src="signal.js"></script>
   <script defer src="score.js"></script>
+  <script defer src="mittens-client.js"></script>
+  <script defer src="pairing.js"></script>
   <script defer src="cameo.js"></script>
   <script defer src="game.js"></script>
 </head>
@@ -103,7 +105,14 @@
       <input type="range" id="duration" min="0.5" max="5" step="0.5">
       <label for="device">Video source</label>
       <select id="device"></select>
-      <button id="find-cameras">Find cameras</button>
+      <div id="pairing">
+        <label for="pair-key">Paste from “Copy Mittens key”</label>
+        <input id="pair-key" type="password" autocomplete="off" spellcheck="false" placeholder="ChessKingTattoo 6.1.0 key">
+        <label><input type="checkbox" id="remember"> Remember for this file</label>
+        <button id="pair">Pair</button>
+        <button id="forget">Forget pairing</button>
+      </div>
+      <button id="find-cameras">Find webcams</button>
       <p id="camera-info" role="status"></p>
     </section>
     <div id="choices"></div>

@@ -458,3 +458,10 @@ html[data-layout]{background:#050308;overflow:hidden}
 #find-cameras{justify-self:start;padding:4px 0;text-decoration:underline;color:var(--gold)}
 #camera-info{font-size:19px;color:#ddc3ba;line-height:1.1}
 #walker{position:absolute;pointer-events:none;z-index:2;filter:drop-shadow(0 3px 2px #0a0618b0)}
+
+#pairing{border-block:1px solid #70546a;padding:9px 0}
+#pair-key{display:block;width:100%;font:inherit;font-size:19px;background:#100d18;color:var(--bone);border:1px solid #70546a;padding:6px;margin:6px 0}
+#pairing button{margin:8px 5px 0 0;padding:5px 12px;border:1px solid #70546a;color:var(--gold)}
+#pair{background:#791633}
+#camera-settings:not([hidden]){gap:5px;margin-top:9px}
+#camera-settings label{font-size:20px}

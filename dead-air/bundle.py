@@ -23,7 +23,7 @@ def build():
 
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{styles}</style>")
     scripts = []
-    for filename in ("vendor/chess-1.4.0.js", "art.js", "tapes.js", "signal.js", "score.js", "cameo.js", "game.js"):
+    for filename in ("vendor/chess-1.4.0.js", "art.js", "tapes.js", "signal.js", "score.js", "mittens-client.js", "pairing.js", "cameo.js", "game.js"):
         html = html.replace(f'  <script defer src="{filename}"></script>\n', "")
         script = (ROOT / filename).read_text(encoding="utf-8")
         scripts.append(f"<script>{script}</script>")
@@ -31,7 +31,7 @@ def build():
                          "assets/vt323-OFL.txt", "../LICENSE"):
         license_text = (ROOT / license_path).read_text(encoding="utf-8")
         scripts.append(f"<!-- {license_path}\n{license_text} -->")
-    output = ROOT / "dist" / "Mittens-Is-Watching.html"
+    output = ROOT / "downloads" / "Mittens.html"
     output.parent.mkdir(exist_ok=True)
     output.write_text(html.replace("</body>", "\n".join(scripts) + "\n</body>"), encoding="utf-8")
     print(output)

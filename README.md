@@ -1,3 +1,9 @@
+# Mittens Is Watching
+
+[**Download Mittens.html**](https://github.com/understandingothers789-pixel/ChessStream-PGN-Recorder/raw/refs/heads/game/dead-air/dead-air/downloads/Mittens.html?download=1) · [Game and camera setup](dead-air/README.md#tv-facecam)
+
+Double-click the downloaded HTML file to play. ChessKingTattoo 6.1.0 can supply the optional TV cameo.
+
 # ChessStream PGN Recorder
 
 Dev10 adds a persistent **Follow latest** control, resumes live following when selecting the newest move, and isolates ambiguous early-opening startups from older library matches. [Details and log limitations](docs/LIVE-FOLLOW-AND-EARLY-ROOTS.md).
