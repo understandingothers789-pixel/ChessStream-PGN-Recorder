@@ -34,12 +34,20 @@ const Art = (() => {
     const ctx = c.getContext('2d')
     const {box, oval, line, glow} = tools(ctx)
     const random = rand(1221)
+    const night=Number(canvas('frame').dataset.night || 1)
+    const [horizon,moon,flare,trees]=[
+      [['#130f24','#3d2236','#b84f49','#fc9651','#40243c'],'#ffbf70','#ff6626',['#73333e','#492037','#281428']],
+      [['#020e22','#102947','#18698b','#86f2ee','#195677'],'#ddffff','#43e8ff',['#285a73','#153951','#101d38']],
+      [['#0e0423','#35104f','#712891','#dd82fa','#342057'],'#f4bcff','#bb26ff',['#54256e','#341447','#200e35']],
+      [['#170913','#59121a','#d43912','#ff9b23','#4b130e'],'#ffe283','#ff580d',['#7f251b','#481118','#260d1a']],
+      [['#080009','#3e0017','#a40126','#ff073b','#360615'],'#ff2940','#ff0039',['#710a20','#400618','#210615']]
+    ][night-1]
     const sky = ctx.createLinearGradient(0,0,0,290)
-    ;['#0c0a16','#201427','#4b2036','#9c3747','#281524'].forEach((v,i)=>sky.addColorStop(i/4,v))
+    horizon.forEach((v,i)=>sky.addColorStop(i/4,v))
     box(0,0,w,h,sky)
     const mx=format==='shorts'?48:Math.round(w*.094), my=format==='shorts'?29:104
     const radius=format==='shorts'?19:Math.min(38,Math.round(w*.065))
-    glow(mx,my,131,'#fb344d99')
+    glow(mx,my,131,flare+'99')
     for (let i=0;i<w*.52;i++) {
       let x=random()*w, y=random()*172
       box(x,y,1,1,random()<.8?'#efafa266':'#ffdfc9')
@@ -48,18 +56,32 @@ const Art = (() => {
         box(x,y-2,1,5,'#ffc2a380')
       }
     }
-    oval(mx,my,radius+2,radius+2,'#ff57474d')
-    oval(mx,my,radius,radius,'#f75956')
+    oval(mx,my,radius+2,radius+2,flare+'75')
+    oval(mx,my,radius,radius,moon)
     ctx.save()
     for(let i=0;i<130;i++) {
       let x=random()*radius*1.6-radius*.8,y=random()*radius*1.6-radius*.8
       if (x*x+y*y<(radius-4)**2) oval(mx+x,my+y,1+Math.floor(random()*4),Math.floor(random()*4),'#9a26352a')
     }
     ctx.restore()
+    // A waxing shadow eventually opens into an eye.
+    if(night===3)oval(mx+Math.round(radius*.4),my-4,radius-2,radius-2,'#240d3e')
+    if(night===4){
+      glow(mx,my,radius*1.7,'#ffda6c')
+      oval(mx,my,radius-2,radius-2,'#1e0612')
+    }
+    if(night===5){
+      for(let k=0;k<90;k++){
+        const a=k*Math.PI/45,d=radius*(.25+.4*random())
+        line(mx+Math.cos(a)*d,my+Math.sin(a)*d,mx+Math.cos(a)*radius,my+Math.sin(a)*radius,'#58032080')
+      }
+      oval(mx,my,Math.ceil(radius*.3),radius-1,'#10010c')
+      oval(mx-5,my-7,3,3,'#fff7e3')
+    }
     for(let i=0;i<w*.48;i++){
       let x=random()*w, y=80+random()*140
       if (Math.abs(mx-x)<radius*1.4 && y<my+6 && random()>.12) continue
-      const color=random()<.55?'#27132944':'#f14c5433'
+      const color=random()<.55?'#27132944':flare+'33'
       for(let k=0;k<6;k++) box(x+random()*19-12,y+random()*4,random()*35+3,1+random()*1.4,color)
     }
     for(const [dx,dy,s] of [[-23,-9,1],[-10,13,1],[13,-16,2],[28,-7,1],[36,-21,1],[-32,2,1]]) {
@@ -95,7 +117,7 @@ const Art = (() => {
       }
     }
     for(let l=0;l<3;l++){
-      const color=['#552336','#37192e','#211124'][l]
+      const color=trees[l]
       const ground=x=>219+21*l+12*Math.sin(x/26+l)+11*Math.sin(x/42)
       for(let x=0;x<w;x++)box(x,ground(x),1,h,color)
       for(let x=0;x<w;x+=2+random()*4)pine(x,ground(x)+2,9+random()*(21+l*10),color)
@@ -108,7 +130,7 @@ const Art = (() => {
       }
     }
     for(let i=0;i<75;i++) {
-      oval(random()*w,236+random()*56,Math.round(10+random()*40),Math.round(random()*5),'#ac37531c')
+      oval(random()*w,236+random()*56,Math.round(10+random()*40),Math.round(random()*5),flare+'1c')
     }
     const ink='#0e0a16'
     for(let edge of [0,w]) {
@@ -137,8 +159,24 @@ const Art = (() => {
     }
     for(let i=0;i<.2*w;i++) {
       const x=random()*w,y=random()*130+210
-      glow(x,y,5,'#ff172749')
-      box(x,y,1,1,'#ff573e')
+      glow(x,y,5,flare+'60')
+      box(x,y,1,1,moon)
+    }
+    if(night===2){
+      for(let i=0;i<w;i++){
+        const x=random()*w,y=random()*360
+        box(x,y,1,1,'#ddffffaa')
+        if(i%10===0)line(x,y,x+2,y-3,'#ddffff80')
+      }
+    }
+    // Eyes in the treeline remain visible in the narrow portrait margins.
+    for(let j=0;j<(night-2)*2;j++){
+      const x=j%2?6:w-11,y=150+j*31
+      for(const dx of [0,5]){
+        glow(x+dx,y,6,flare)
+        box(x+dx-1,y,3,1,'#fff2cf')
+        box(x+dx,y,1,2,'#160410')
+      }
     }
   }
   window.addEventListener('resize',landscape)
@@ -188,38 +226,98 @@ const Art = (() => {
   function hideVisitor(){
     clearInterval(walkTimer)
     path.hidden=true
+    path.classList.remove('on-board','changed')
   }
   window.addEventListener('resize',hideVisitor)
-  function visit(){
+  // Give the cat a lane with few pieces, stopping over an empty square.
+  // The canvas never takes focus, mouse events or a place in the board grid.
+  function crossing(reverse){
+    const board=canvas('board')
+    const rect=board.getBoundingClientRect()
+    const cells=[...board.children]
+    const choices=[]
+    for(const row of [3,4,2,5]){
+      let occupied=0
+      for(let i=0;i<8;i++){
+        const col=reverse?7-i:i
+        const taken=!!cells[row*8+col].dataset.piece
+        if(taken)occupied++
+        if(i>=3 && i<=5)choices.push({row,i,score:occupied+(taken?5:0)+Math.random()})
+      }
+    }
+    const {row,i}=choices.sort((a,b)=>a.score-b.score)[0]
+    const unit=rect.width/8
+    return {width:rect.width,left:rect.left,top:rect.top+(row-.16)*unit,
+      height:unit*1.28,stop:(i+.5)*unit}
+  }
+  function visit(onChange=null){
     const frame=canvas('frame').getBoundingClientRect()
     const monitor=document.querySelector('.monitor').getBoundingClientRect()
     const mission=document.querySelector('.mission').getBoundingClientRect()
     const capture=document.documentElement.dataset.layout
     const stage=document.body.getBoundingClientRect()
-    const width=capture?stage.width:document.documentElement.clientWidth
+    const reverse=Math.random()<.5
+    const lane=onChange?crossing(reverse):null
+    const width=lane?lane.width:capture?stage.width:document.documentElement.clientWidth
     const gap=mission.top-monitor.bottom
     const stacked=monitor.bottom<=frame.top || capture==='shorts'
-    const height=capture==='shorts'?width*.13:
+    const height=lane?lane.height:capture==='shorts'?width*.13:
       stacked?Math.min(60,Math.max(34,gap*2.2)):Math.min(128,innerHeight*.16)
-    const reverse=Math.random()<.5
+    path.classList.toggle('on-board',!!lane)
+    path.style.left=lane?(lane.left-stage.left)+'px':'0'
     path.height=40
     path.width=Math.round(width*40/height)
     // The eyes, including during the turn, pass through the open strip.
     const center=capture==='shorts'?frame.bottom+(monitor.top-frame.bottom)/2:monitor.bottom+gap/2
     path.style.width=width+'px'
     path.style.height=height+'px'
-    path.style.top=((capture?-stage.top:scrollY)+center-height*.375)+'px'
+    path.style.top=((capture?-stage.top:scrollY)+(lane?lane.top:center-height*.375))+'px'
     const margin=reverse?width+stage.left-monitor.right:frame.left-stage.left
-    const stop=margin>height*.7
+    const stop=lane?lane.stop*40/height:margin>height*.7
       ? Math.min(margin*40/height-10,Math.max(44,margin*24/height))
       : width*(.22+Math.random()*.56)*40/height
-    const stride=stacked?55:Math.max(36,path.width/12)
+    const stride=lane?100:stacked?55:Math.max(36,path.width/12)
     const approach=(stop+14)/stride, pause=1.5+Math.random()*1.4
     const start=performance.now()
     const {box,oval,line,glow}=tools(pen)
+    const face=lane && document.querySelector('#visitor img[data-hearts="1"]')
+    let changedAt=null
     function paint(){
       const t=(performance.now()-start)/1000
       const rest=motion.matches
+      // Keep the flash for a real fraction of a second even if a frame drops.
+      if(lane && t>=(rest ? .55 : approach+.32)){
+        if(changedAt===null){
+          changedAt=t
+          path.classList.add('changed')
+          onChange()
+        }
+        if(t-changedAt>=.22){hideVisitor();return}
+        pen.clearRect(0,0,path.width,40)
+        pen.save()
+        pen.translate(reverse?path.width-stop:stop,20)
+        glow(0,0,25,'#ff092c')
+        pen.rotate(-.13)
+        for(const d of [-1,1]){
+          for(let n=0;n<13;n++){
+            const edge=d*(18-Math.floor(n/5))
+            line(edge,n-18,edge-d*n,n-18,'#150d18')
+            if(n>2)line(edge-d,n-18,edge-d*(n-1),n-18,'#aa939b')
+          }
+        }
+        pen.beginPath()
+        pen.arc(0,0,16,0,2*Math.PI)
+        pen.clip()
+        if(face.naturalWidth){
+          pen.drawImage(face,face.naturalWidth*.18,0,face.naturalWidth*.64,face.naturalHeight,-17,-17,34,34)
+        }else{
+          oval(0,0,16,16,ink)
+          for(const x of [-6,6])oval(x,-4,4,4,'#ff3041')
+        }
+        for(let i=0;i<8;i++)box(-18,Math.random()*36-18,36,1,'#ff22434a')
+        pen.restore()
+        return
+      }
       const travel=rest?0:Math.min(0,t-approach)+Math.max(0,t-approach-pause)
       const x=stop+travel*stride
       if((rest && t>pause) || x>path.width+47){hideVisitor();return}
@@ -268,7 +366,7 @@ const Art = (() => {
     }
     path.hidden=false
     paint()
-    walkTimer=setInterval(paint,motion.matches?250:50)
+    walkTimer=setInterval(paint,motion.matches && !lane?250:50)
   }
 
   // Each sprite is mirrored across its center, except for the knight.
@@ -327,10 +425,10 @@ const Art = (() => {
   // outline, bishop's cut, knight profile and crown shapes remain intact.
   const palettes=[
     [['#241722','#fffcee','#ffe7ba','#bc8d70'],['#100e1a','#8d7882','#302537','#181422']],
-    [['#201b2c','#fffef6','#f7e3cf','#aa8590'],['#100e1b','#9b8295','#302438','#18121d']],
-    [['#221325','#fffbf6','#fbe2da','#b8777b'],['#100b17','#bc7884','#2b172d','#160f1c']],
-    [['#240e1e','#fffdf1','#ffe5d6','#b95a5f'],['#0c0914','#da706f','#281320','#140916']],
-    [['#1b0914','#ffffff','#ffead6','#b34042'],['#090710','#f86859','#200d1b','#100a14']]
+    [['#081e41','#ffffff','#c6faff','#418bbe'],['#040c21','#65bde5','#0b2857','#05132d']],
+    [['#280e42','#ffffff','#f5dcff','#a565d1'],['#100325','#d888ff','#321547','#160728']],
+    [['#301210','#ffffe0','#ffe496','#d36119'],['#12090c','#ff9438','#38151a','#1f0e12']],
+    [['#290311','#ffffff','#fff6e8','#d12a44'],['#08010e','#ff5052','#170615','#07020b']]
   ]
   const skins=new Map()
   function skin(night){
@@ -343,8 +441,14 @@ const Art = (() => {
         const [outline,highlight,body,shade]=palettes[night][white?0:1]
         const c=sprite(shape,{'.':outline,'#':highlight,'o':body,'+':shade})
         const {box}=tools(c.getContext('2d'))
-        const ruby=white?'#951d36':'#ff413f'
-        if(night>=1)box(11,23,2,1,night===1?shade:ruby)
+        const ruby=white?['','#045693','#712592','#bb320a','#aa002c'][night]:
+          ['','#60ffff','#e475ff','#ffae12','#ff2727'][night]
+        if(night===1){
+          // An icy band and a little diamond cut into each base.
+          box(6,23,12,1,shade)
+          box(11,22,2,3,ruby);box(10,23,4,1,ruby)
+          box(11,23,2,1,'#eeffff')
+        }
         if(night>=2){
           // A pair of pinpricks opens on the plinth. Give the knight a red eye.
           box(8,23,2,1,ruby);box(14,23,2,1,ruby)
@@ -353,7 +457,7 @@ const Art = (() => {
         }
         if(night>=3){
           for(const x of [8,14]){
-            box(x,22,2,1,ruby);box(x,23,1,1,white?'#f34632':'#ffdc95')
+            box(x,22,2,1,ruby);box(x,23,1,1,white?highlight:'#fff4a2')
           }
           // Hairline fractures on the stone stem, below the identifying features.
           const x=kind==='n'?14:11
@@ -382,6 +486,19 @@ const Art = (() => {
     const random=rand(965)
     for(let i=0;i<64;i++){
       const x=i%8*64,y=Math.floor(i/8)*64
+      if(night===1){
+        line(x,y,x+63,y,'#ddffff70');line(x,y,x,y+63,'#ddffff60')
+        line(x+1,y+63,x+63,y+63,'#0b355866')
+        for(let j=0;j<4;j++)line(x+63-j*3,y,x+63-j*3,y+random()*12,'#c3ffff69')
+      }
+      if(night===2){
+        for(const corner of [0,63]){
+          const d=corner? -1:1
+          line(x+corner,y+corner+d*13,x+corner+d*13,y+corner,'#f5d0ff50')
+          box(x+corner+d*4,y+corner+d*4,2,2,'#f6c7ff91')
+        }
+      }
+      if(night===3)line(x,y+63,x+63,y+63,'#ffb63c70')
       for(let k=0;k<26;k++)box(x+random()*62,y+random()*62,1,1,'#4404211a')
     }
     for(let i=0;i<(night-1)*26;i++){
@@ -391,7 +508,7 @@ const Art = (() => {
       for(let j=0;j<5;j++){
         const dx=Math.floor(random()*9)-4
         const depth=1+Math.floor(random()*4)
-        line(a,b,a+dx,b+depth*dy,night===4?'#56061f75':'#330d243b')
+        line(a,b,a+dx,b+depth*dy,night===4?'#55021da8':night===3?'#6b1a0869':'#330d243b')
         if(j===2)line(a,b,a-dx*2,b+dy*3,'#4c062445')
         a+=dx;b+=depth*dy
       }

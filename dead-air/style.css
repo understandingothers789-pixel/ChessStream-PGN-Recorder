@@ -326,18 +326,24 @@ dialog h2{font:44px/.96 Jersey;margin:12px 0}
   h1{font-size:36px}
 }
 
-/* Bone, ash, dusk, rust, and the final red hour. Highlights win over wear. */
-#frame[data-night="2"]{--light:#d5b5a8;--dark:#715267;--stud:#dc998a;--wood:#402938}
-#frame[data-night="3"]{--light:#d4a5a0;--dark:#6c4460;--stud:#ff7072;--wood:#502339}
-#frame[data-night="4"]{--light:#e4a190;--dark:#743b52;--stud:#ff4a44;--wood:#631a31}
-#frame[data-night="5"]{--light:#ec9983;--dark:#7d3047;--stud:#ff3025;--wood:#80172c}
+/* Each night has a distinct hue and tile treatment. The legal move,
+   last move, check and hint colours still override the resting squares. */
+#frame[data-night="2"]{--light:#a5d6e6;--dark:#386992;--stud:#98faff;--wood:#1f5373;--rim:#6ae7ff}
+#frame[data-night="3"]{--light:#d2a7e2;--dark:#774587;--stud:#ff93ff;--wood:#442364;--rim:#d755ff}
+#frame[data-night="4"]{--light:#e6a565;--dark:#90472b;--stud:#ffe36c;--wood:#722415;--rim:#ff7314}
+#frame[data-night="5"]{--light:#f89191;--dark:#85203c;--stud:#ffebe7;--wood:#7e041f;--rim:#ff033e}
 #frame{background-color:var(--wood,#362632)}
 #frame em{background:var(--stud,#d2a476)}
-#frame[data-night="3"] em,#frame[data-night="4"] em,#frame[data-night="5"] em{
-  border-color:#43172b;box-shadow:0 0 8px 2px var(--stud)
+#frame[data-night]:not([data-night="1"]){
+  border-color:var(--rim) var(--wood) var(--wood) var(--rim);
+  box-shadow:0 0 0 3px #14091f,0 0 26px color-mix(in srgb,var(--rim) 38%,transparent),inset 0 0 14px var(--rim)
 }
-#frame:is([data-night="4"],[data-night="5"]){border-color:#b35250 #6d2336 #4d192c #9d3745}
-#frame[data-night="5"]{box-shadow:0 0 0 3px #280617,0 0 36px #fc1d305e,inset 0 0 14px #ff171b80}
+#frame[data-night]:not([data-night="1"]) em{border-color:var(--wood);box-shadow:0 0 9px 2px var(--stud)}
+#frame[data-night="5"]:after{
+  content:'';pointer-events:none;position:absolute;inset:2px 6%;
+  background:linear-gradient(60deg,transparent 38%,#ffead6 40% 60%,transparent 62%) 0 0/3% 100% repeat-x;
+  mask:linear-gradient(black 0 6px,transparent 6px calc(100% - 6px),black 0)
+}
 #board{isolation:isolate}
 #board:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:var(--wear) center/100% 100%}
 .square img,.square span,.square.legal:after{z-index:2}
@@ -431,3 +437,6 @@ html[data-layout]{background:#050308;overflow:hidden}
 [data-layout="shorts"] .reel #reel{flex-direction:column;align-items:center;height:55%}
 [data-layout="shorts"] #reel img{height:49%;width:100%;object-position:50% 30%}
 [data-layout="shorts"] #interference img{width:100%;left:0}
+
+#crossing.on-board{z-index:3;filter:drop-shadow(0 2px 2px #120212c9)}
+#crossing.changed{filter:drop-shadow(0 0 7px #ff003d)}

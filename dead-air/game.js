@@ -273,6 +273,7 @@ function start(mode=false,night=saved.night,tape=saved.tape,challenge=null){
   if(pieceSet!==skin.pieces){
     pieceSet=skin.pieces
     $('frame').dataset.night=level+1
+    Art.landscape()
     board.style.setProperty('--wear',skin.wear)
     // Pieces that didn't move between puzzles also need the new palette.
     for(const cell of Object.values(squares))delete cell.dataset.piece
@@ -300,8 +301,11 @@ function start(mode=false,night=saved.night,tape=saved.tape,challenge=null){
   if(!free && !run && nights[night].purr && !point?.turns)playPurr()
   say(line)
   update()
+  if(level===4 && !document.hidden)walkBoard()
+  else quietSeconds=level===4?0:5
 }
 function modal(kicker,title,message,actions,cancel=null,archive=null){
+  Art.hideVisitor()
   Signal.clear()
   $('kicker').textContent=kicker
   $('title').textContent=title
@@ -487,7 +491,6 @@ function chooseLayout(){
     }]),['Back',menu]],menu)
 }
 fitLayout()
-Art.landscape()
 window.addEventListener('resize',fitLayout)
 function menu(){
   modal('MITTENS IS WATCHING','Game menu','',[
@@ -589,6 +592,7 @@ function glassTaps(delay){
 }
 let missCount=0
 function loseHeart(target){
+  Art.hideVisitor()
   stopPurr()
   lives--
   checkpoint((chess.history().length-1)/2)
@@ -740,6 +744,7 @@ function showCredits(){
      ['Replay ending',()=>transmission(false,showCredits)]],null,night)
 }
 function ending(){
+  Art.hideVisitor()
   stopPurr()
   finished=true;update()
   if(free){
@@ -830,9 +835,19 @@ function syncSnow(){
   }
 }
 let quietSeconds=5
+function walkBoard(){
+  Art.visit(()=>{
+    quietSeconds=5
+    tone(355,46,.17,.042,0,'triangle')
+    tone(98,41,.22,.031)
+  })
+  // A resize or menu can interrupt the approach. Retry on the next active tick.
+  quietSeconds=0
+}
 setInterval(()=>{
   if(document.hidden || locked() || !$('crossing').hidden)return
   if(quietSeconds>0){quietSeconds--;return}
+  if(!free && round===4){walkBoard();return}
   if(Math.random()<.045){
     Art.visit()
     quietSeconds=12

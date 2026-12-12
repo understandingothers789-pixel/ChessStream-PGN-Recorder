@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 from uuid import uuid4
+from zipfile import ZIP_DEFLATED, ZipFile
 
 
 VIDEO = "14 | MITTENS IS WATCHING - YouTube"
@@ -82,9 +83,17 @@ def extend(collection):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("export", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, help="New .json or .zip file")
     args = parser.parse_args()
     project = json.loads(args.export.read_text(encoding="utf-8-sig"))
     extend(project)
-    with args.output.open("x", encoding="utf-8") as output:
-        json.dump(project, output, ensure_ascii=False, indent=2)
+    data = json.dumps(project, ensure_ascii=False, indent=2)
+    if args.output.suffix.lower() == ".zip":
+        with ZipFile(args.output, "x", compression=ZIP_DEFLATED) as archive:
+            archive.writestr("Mittens-OBS.json", data)
+            archive.write(Path(__file__).with_name("RECORDING.md"), "Recording.txt")
+    elif args.output.suffix.lower() == ".json":
+        with args.output.open("x", encoding="utf-8") as output:
+            output.write(data)
+    else:
+        parser.error("Choose a .json or .zip output filename")

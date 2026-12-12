@@ -1,12 +1,12 @@
 # Record Mittens Is Watching
 
-Use the included HTML file in Brave on Windows. The scene collection uses your
+Download the game HTML separately and open it in Brave on Windows. The scene collection uses your
 existing Chess Potter Native Camera, Wave:3 mic and Aitum Vertical installation.
 The game itself works offline.
 
 ## First setup
 
-1. Extract the ZIP. Open **Mittens-Is-Watching.html** in a separate Brave window.
+1. Extract the OBS ZIP with **Extract All**. Open the game in a separate Brave window.
    Choose **☰ → Layout**, select your format and press **F11**. Leave that tab
    selected and the window open. The game remembers the layout.
 2. In OBS, use **Scene Collection → Import** and select **Mittens-OBS.json**.
@@ -39,8 +39,7 @@ and recording hotkeys alone.
   this selection. If the vertical scene is missing, check Aitum's Vertical
   Scenes dock and the selected scene collection.
 - For a camera-free recording, hide **LIVE | FACECAM** and **V5.37 | Camera
-  gold frame** using their eye icons in the selected scene. The previews use
-  a placeholder to mark where your camera appears.
+  gold frame** using their eye icons in the selected scene. The scene keeps the board and dialogue clear of the camera.
 - Game sound comes from Brave window audio capture. Close other audible
   Brave tabs. If Brave blocks autoplay, click inside the game. If the sound
   doubles, check for a global desktop mix capturing the same audio. On

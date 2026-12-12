@@ -27,10 +27,12 @@ a camera area to the left in landscape and above the board in portrait.
 See [Recording instructions](RECORDING.md) for the matching OBS scenes.
 
 To build a private copy from a Chess V6 LiveKing scene collection with
-Aitum Vertical, run `python obs_scenes.py Chess_V600_LiveKing.json Mittens-OBS.json`.
+Aitum Vertical, run `python obs_scenes.py Chess_V600_LiveKing.json Mittens-OBS.zip`.
+The ZIP contains the scene JSON and recording guide. Download the game separately.
 Use a new output filename. Keep personal OBS exports out of version control.
 
-Each tape and Midnight Run use five increasingly weathered boards. The
+Each tape and Midnight Run progress through sunset, frost, violet twilight,
+an eclipse and a blood-red eye. Each has its own board, scenery and piece palette. The
 night controls the art even as the number of moves remaining drops.
 The original silhouettes and move highlights carry through all five styles.
 
@@ -63,7 +65,9 @@ restores your tape and night.
 
 Watch the forest and the gap below the monitor. Mittens sometimes walks
 behind the panels, pauses and turns to look at you. Reduced motion shows
-a still glimpse instead. The fluttering purr rises or falls in pitch after a mistake.
+a still glimpse instead. On Night 5 the cat walks onto a less crowded row
+of the board, changes for a moment, then vanishes. She returns throughout
+the puzzle. The overlay lets clicks and drags pass through. The fluttering purr rises or falls in pitch after a mistake.
 
 During puzzles, hover a selected piece over the wrong enemy piece and the
 TV fills with snow and hisses. Even the right piece can have the wrong
