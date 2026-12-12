@@ -376,6 +376,11 @@ const Art = (() => {
   // The red-hooded bot patrols vertically, independently of the kitten.
   // Use the gutter that stays inside the recording, even in a wide window.
   const walker=canvas('walker'), brush=walker.getContext('2d')
+  // Preserve the supplied bot portrait's glasses, hairline and goatee at
+  // recording resolution while keeping the body on the pixel grid.
+  walker.width=144
+  walker.height=256
+  brush.scale(4,4)
   let patrolTimer,goingUp=false
   function stopPatrol(){
     clearInterval(patrolTimer)
@@ -444,23 +449,19 @@ const Art = (() => {
         for(const d of [-1,1])box(3*d,29,1,6,'#421324')
         box(-6,37,13,3,shadow)
       }
-      if(stare)brush.rotate(-.16)
-      oval(0,13,11,12,'#090510')
-      if(facing){
-        oval(0,15,9,10,skin)
-        box(-7,5,15,2,black)
-        box(-10,13,21,1,black)
-        for(const d of [-1,1]){
-          const x=4*d
-          oval(x,14,4,4,black);oval(x,14,3,3,'#fff0da')
-          oval(x,14,1,2,stare?'#ff002c':black)
-          if(stare)glow(x,14,6,'#ff112299')
-          line(2*d,10,6*d,9,black)
-          line(0,19,4*d,20,black)
-          line(3*d,21,2*d,24,black)
-        }
-        box(-1,21,3,5,black)
-        if(stare)box(-2,20,5,1,'#fff6d8')
+      if(stare)brush.rotate(-.11)
+      oval(0,13,10,12,'#090510')
+      const portrait=canvas('levy')
+      if(facing && portrait.naturalWidth){
+        brush.save()
+        brush.beginPath()
+        brush.moveTo(-9,13)
+        brush.bezierCurveTo(-10,-4,10,-4,9,13)
+        for(const [x,y] of [[10,12],[10,16],[8,18],[6,23],[3,26],[-3,26],[-6,23],[-8,18],[-10,16],[-10,12]])brush.lineTo(x,y)
+        brush.clip()
+        brush.filter='brightness(1.27)'
+        brush.drawImage(portrait,-22,-1,44,44)
+        brush.restore()
       }else{
         box(-6,20,13,4,black)
         oval(0,27,8,6,shadow)

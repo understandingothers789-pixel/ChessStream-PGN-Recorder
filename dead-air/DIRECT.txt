@@ -1,0 +1,28 @@
+MITTENS IS WATCHING   /   WINDOWS DIRECT CAMERA
+
+1. Keep your existing ChessKingTattoo 6.0.7 command running in native mode.
+   Check that the filter shows your face. No --browser-feed option is needed.
+2. Extract the entire ZIP. Open Start-Mittens.cmd, or run
+   py -3.12 Mittens.py
+   from a second command prompt in the extracted folder.
+3. Leave both command windows open. The launcher opens the game in Brave
+   or your default browser. If necessary, copy the local link from the
+   launcher into Brave. Opening Mittens.html directly skips the bridge.
+4. In Menu > Settings, leave ChessKingTattoo · Direct selected. Press Test
+   on TV. Turn on Show my face on restart. The time slider starts at 1 s.
+   You can skip the cameo by tapping the TV or pressing Escape.
+5. Keep recording with your existing OBS scenes. The game does not need
+   OBS Virtual Camera for Direct mode. If OBS picks the old window, close
+   the old copy and choose the new Brave window in the capture properties.
+
+Direct reads the filtered video from Windows shared memory only during a
+preview or enabled restart. The launcher serves this game only on your PC
+at 127.0.0.1 port 18765. Keep the session link private. No microphone,
+recordings or cloud service. Close the launcher's console to stop it.
+The game uses separate browser storage from the previous HTML download.
+Use Tape archive > Transfer save to move existing progress if needed.
+
+If the address is busy, close any previous launcher. If no frames arrive,
+check that the filter is running under the same Windows account and that
+its preview is moving. For ordinary webcam or OBS Virtual Camera use,
+choose the device in Settings and allow camera access in Brave.

@@ -43,6 +43,11 @@ set the duration from 0.5 to 5 seconds. **Test on TV** plays the effect once.
 The default is one second. The feature starts disabled. The game requests
 video only and keeps no recording. Press Escape to skip.
 
+On Windows, run `py -3.12 Mittens.py` with the bundled game beside it
+as `Mittens.html` to use the existing ChessKingTattoo 6.0.7 native feed.
+See [Direct camera instructions](DIRECT.txt). The local launcher uses the
+Python standard library and reads the published BGRA frames on demand.
+
 For the [ChessKingTattoo](https://github.com/understandingothers789-pixel/ChessKingTattoo)
 feed, see [OBS Virtual Camera setup](RECORDING.md#put-your-face-on-the-in-game-tv).
 Add `--facecam` to the collection generator command to route the Chess Potter

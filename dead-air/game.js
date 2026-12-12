@@ -41,7 +41,7 @@ try {stored=JSON.parse(localStorage.getItem('dead-air-v1'))} catch {}
 const saved={...readProgress(stored??{}),layout:stored?.layout,sound:stored?.sound!==false,music:stored?.music!==false}
 const cameraPrefs=saved.camera={
   on:stored?.camera?.on===true,
-  device:typeof stored?.camera?.device==='string'?stored.camera.device:'',
+  device:stored?.camera?.device ?? (document.documentElement.hasAttribute('data-native')?'native':''),
   seconds:Number.isFinite(stored?.camera?.seconds)?Math.min(5,Math.max(.5,stored.camera.seconds)):1
 }
 let assisted=false
