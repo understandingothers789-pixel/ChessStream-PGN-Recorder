@@ -1,0 +1,389 @@
+'use strict'
+const $ = id => document.getElementById(id)
+const icons = {
+  volume:'M1 8h5l6-5v18l-6-5H1z M15 7h2v2h2v6h-2v2h-2v-3h2v-4h-2z M18 3h2v2h2v3h1v8h-1v3h-2v2h-2v-2h2v-4h1V9h-1V5h-2z',
+  muted:'M1 8h5l6-5v18l-6-5H1z M15 8h2v2h3V8h2v3h-2v2h2v3h-2v-2h-3v2h-2v-3h2v-2h-2z',
+  menu:'M2 4h20v3H2zm0 7h20v3H2zm0 7h20v3H2z',
+  help:'M6 2h12v2h3v3h2v10h-2v3h-3v2H6v-2H3v-3H1V7h2V4h3z M7 4v2H5v2H3v8h2v2h2v2h10v-2h2v-2h2V8h-2V6h-2V4z M8 7h8v5h-3v2h-2v-4h3V9h-4v1H8zm3 9h2v2h-2z',
+  hint:'M8 1h8v2h3v3h2v6h-2v3h-2v3H7v-3H5v-3H3V6h2V3h3zM9 4v1H7v2H6v4h2v3h2v2h4v-2h2v-3h2V7h-1V5h-2V4zM8 20h8v2H8z',
+  reset:'M3 3h3v4h2V5h3V4h7v2h3v3h2v9h-3v2h-3v2H9v-2H6v-3H4v-2h4v2h3v2h5v-2h3v-2h1v-5h-2V8h-2V7h-4v1H9v2h3v3H3z',
+  pawn:'M10 2h4v2h2v5h-2v2h2v2h-1v3h2v2h2v4H5v-4h2v-2h2v-3H8v-2h2V9H8V4h2z'
+}
+const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="'+icons[name]+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
+const nights = [
+  {
+    fen:'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4',
+    lines:['h5f7'],
+    intro:'Still awake? Good. I need someone to play with.',
+    exit:'The host’s chair is empty. His microphone is still warm.',
+    clue:'The queen and bishop are looking at the same pawn.'
+  },{
+    fen:'rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6',
+    lines:['c4f7 e8e7 c3d5'],
+    intro:'I took his queen, too. He made such a lovely sound.',
+    exit:'You unplug the monitor. A small red light comes back on.',
+    clue:'Give check with the bishop, then bring in a knight.'
+  },{
+    fen:'4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16',
+    lines:['b3b8 d7b8 d1d8'],
+    intro:'Why did you unplug me? I can still see you.',
+    exit:'A voice cuts through the static. “Keep him on the board. Whatever you hear, keep playing.”',
+    clue:'Lure the knight off the d-file. The rook needs a clear path.'
+  },{
+    fen:'6rk/6pp/8/4Q2N/8/8/5PPP/6K1 w - - 0 1',
+    lines:['e5g5 h7h6 g5g6 g8f8 g6g7','e5g3 h7h6 g3g6 g8f8 g6g7'],
+    intro:'That scratching at the door? I hear it on my side, too.',
+    exit:'The feed shows your chair. A paw reaches up behind it. One more game until sunrise.',
+    clue:'Put your queen on the g-file. Move her closer when the pawn steps forward.'
+  },{
+    fen:'5rk1/5Npp/4Q3/8/8/8/5PPP/6K1 w - - 0 1',
+    lines:['f7h6 g8h8 e6g8 f8g8 h6f7'],
+    intro:'One of us gets to leave this room. Your move.',
+    exit:'Daylight. The door swings open. The host is alive, asleep by the stairs. Behind you, an empty chair begins to purr.',
+    clue:'Double check first. Sacrifice your queen to trap the king behind his own rook.'
+  }
+]
+const interviews = [
+  ['Who are you?', 'Morrow. Your host stepped out. He left me his voice.'],
+  ['Where is the host?', 'In the last row. He used to be much taller.'],
+  ['Can you see me?', 'You keep looking at the board. Look at me.'],
+  ['Who’s at the door?', 'You are. Don’t let yourself in.'],
+  ['What if I win?', 'You get your chair back. I get the next viewer.'],
+  ['How long have we played?', 'You asked me that last winter.']
+]
+const defaults = {night:0,unlocked:0,sound:true}
+let saved = {...defaults}
+try {
+  const data=JSON.parse(localStorage.getItem('dead-air-v1'))
+  if(data && nights[data.night] && nights[data.unlocked]) saved={...saved,...data}
+} catch {}
+function save(){
+  try {localStorage.setItem('dead-air-v1',JSON.stringify(saved))} catch {}
+}
+let audio
+function enableAudio(){
+  if (!saved.sound || !window.AudioContext) return
+  if(!audio){
+    audio=new AudioContext()
+    // Closely tuned notes make the background hum pulse slowly out of phase.
+    for(const frequency of [65.4,65.67,98.1]){
+      const oscillator=audio.createOscillator()
+      const volume=audio.createGain()
+      oscillator.frequency.value=frequency
+      volume.gain.setValueAtTime(0,audio.currentTime)
+      volume.gain.linearRampToValueAtTime(.012,audio.currentTime+1.5)
+      oscillator.connect(volume).connect(audio.destination)
+      oscillator.start()
+    }
+  }
+  if(audio.state==='suspended') audio.resume()
+}
+function tone(hz,end,duration,volume=0.04,delay=0,type='sine'){
+  if (!saved.sound || !audio) return
+  const start=audio.currentTime+delay
+  const osc=audio.createOscillator(), gain=audio.createGain()
+  osc.type=type
+  osc.frequency.setValueAtTime(hz,start)
+  osc.frequency.exponentialRampToValueAtTime(end,start+duration)
+  gain.gain.setValueAtTime(.0001,start)
+  gain.gain.exponentialRampToValueAtTime(volume,start+.012)
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration)
+  osc.connect(gain).connect(audio.destination)
+  osc.start(start);osc.stop(start+duration)
+}
+function soundLabel(){
+  $('sound').setAttribute('aria-pressed',saved.sound)
+  $('sound').innerHTML='<i>'+icon(saved.sound?'volume':'muted')+'</i><span>Sound '+(saved.sound?'on':'off')+'</span>'
+  $('sound').setAttribute('aria-label',saved.sound?'Mute sound':'Enable sound')
+}
+soundLabel()
+document.addEventListener('pointerdown',enableAudio,{once:true})
+document.addEventListener('keydown',enableAudio,{once:true})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)audio?.suspend()
+  else if(saved.sound)audio?.resume()
+})
+$('sound').onclick=()=>{
+  saved.sound=!saved.sound
+  if (!saved.sound && audio) audio.suspend()
+  enableAudio();soundLabel();save();tone(360,440,.24)
+}
+const chess=new ChessLib.Chess()
+let free=false, lives=3, selected=null, moves=[], hint=null, last=[], pending=null, finished=false
+setInterval(()=>{
+  if(free || lives!==1 || finished || document.hidden || $('modal').open)return
+  tone(104,52,.24,.06)
+  tone(88,42,.27,.035,.24)
+},1450)
+let drag=null, closeAction=null
+const squares={}
+const board=$('board')
+for (let row=0;row<8;row++){
+  for(let col=0;col<8;col++){
+    const name='abcdefgh'[col]+(8-row)
+    const cell=document.createElement('button')
+    cell.dataset.square=name
+    cell.className='square'+((row+col)%2?' dark':'')
+    if(col===0) cell.innerHTML='<span>'+(8-row)+'</span>'
+    if(row===7) cell.innerHTML+='<span class="file">'+name[0]+'</span>'
+    cell.onclick=event=>{ if(event.detail===0) choose(name) }
+    board.append(cell)
+    squares[name]=cell
+  }
+}
+const typeNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
+function say(text, angry=false){
+  $('words').textContent=text
+  Art.react(free?2:saved.night,angry)
+}
+let listening=false
+function replyLabel(){
+  $('reply').textContent=listening?'Back to the game':interviews[free?5:saved.night][0]
+}
+$('reply').onclick=()=>{
+  listening=!listening
+  if(listening){
+    tone(180,52,.9,.05,0,'triangle')
+    say(interviews[free?5:saved.night][1],!free && saved.night>=2)
+  }else say(free?'Your move.':nights[saved.night].intro)
+  replyLabel()
+}
+function heart(full){
+  return '<svg aria-hidden="true" viewBox="0 0 13 12" shape-rendering="crispEdges"><path fill="'+(full?'#fc4052':'#483040')+'" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/>'+(full?'<path fill="#ffa08e" d="M2 2h3v1H3v2H2z"/>':'')+'</svg>'
+}
+function update(){
+  const hist=chess.history()
+  const night=nights[saved.night]
+  const king=chess.isCheck()?chess.findPiece({type:'k',color:chess.turn()})[0]:null
+  for(const [name,cell] of Object.entries(squares)){
+    const piece=chess.get(name)
+    const key=piece?piece.color+piece.type:''
+    if (key!==cell.dataset.piece){
+      cell.querySelector('img')?.remove()
+      if(piece){
+        const img=new Image()
+        img.src=Art.pieces[key];img.alt='';img.draggable=false
+        cell.append(img)
+      }
+      cell.dataset.piece=key
+      cell.setAttribute('aria-label',name+(piece?' '+(piece.color==='w'?'white ':'black ')+typeNames[piece.type]:' empty'))
+    }
+    cell.classList.toggle('selected',selected===name)
+    cell.classList.toggle('legal',moves.some(move=>move.to===name))
+    cell.classList.toggle('last',last.includes(name))
+    cell.classList.toggle('checked',name===king)
+    cell.classList.toggle('hinted',!!hint && hint.includes(name))
+  }
+  $('night').textContent=free?'FREE PLAY':'NIGHT 0'+(saved.night+1)+' / 05'
+  $('hearts').innerHTML=free?'':[0,1,2].map(i=>heart(i<lives)).join('')
+  $('hearts').setAttribute('aria-label',lives+' lives remaining')
+  const left=Math.ceil(night.lines[0].split(' ').length/2)-Math.floor(hist.length/2)
+  $('goal').textContent=free?'Defeat Morrow':finished?'Checkmate':('Mate in '+left+(left===1?' move':' moves'))
+  $('progress').innerHTML=free?'':nights.map((_,i)=>'<span class="'+(i<=saved.night?'lit':'')+'"></span>').join('')
+  $('turn').textContent=finished?'Game over':!lives?'Signal lost':pending?'Morrow’s turn':king?'In check':'White to move'
+  $('log').textContent=hint?'Try '+hint[0]+' → '+hint[1]:hist.length?hist.slice(-6).join('  '):free?'Standard chess · You play White':'You play as White.'
+  $('hint').disabled=$('reset').disabled=!!pending || finished || !lives
+  $('reply').disabled=!!pending || finished || !lives
+  $('menu').disabled=$('help').disabled=!!pending || finished || !lives
+}
+function clearSelection(){
+  moves=[];selected=null;hint=null;listening=false;replyLabel()
+}
+function start(mode=false,night=saved.night){
+  clearTimeout(pending);pending=null;finished=false;free=mode
+  if(!free){saved.night=night;save()}
+  lives=3;last=[];clearSelection()
+  chess.load(free?ChessLib.DEFAULT_POSITION:nights[night].fen)
+  say(free?'A whole game? We have all night.':nights[night].intro)
+  update()
+}
+function modal(kicker,title,message,actions,cancel=null){
+  $('kicker').textContent=kicker
+  $('title').textContent=title
+  $('message').textContent=message
+  closeAction=cancel
+  $('choices').replaceChildren()
+  actions.forEach(([label,fn])=>{
+    const button=document.createElement('button')
+    button.textContent=label
+    button.onclick=()=>{$('modal').close();fn?.()}
+    $('choices').append(button)
+  })
+  if(!$('modal').open) $('modal').showModal()
+  $('choices').firstChild.focus()
+}
+$('modal').oncancel=e=>{
+  e.preventDefault()
+  if(closeAction){$('modal').close();closeAction()}
+}
+function menu(){
+  modal('DEAD AIR','Game menu','',[
+    ['Resume'],[free?'Story mode':'Free play',()=>start(!free)],
+    ['Choose night',()=>modal('STORY MODE','Choose night','Clear a night to unlock the next one.',
+      [...nights.slice(0,saved.unlocked+1).map((_,i)=>['Night 0'+(i+1),()=>start(false,i)]),['Back',menu]],menu)]
+  ],()=>{})
+}
+$('menu').onclick=menu
+$('help').onclick=()=>modal('FIELD NOTES','How to play',free?
+  'Play a full game against Morrow. You are White. Checkmate wins. Standard chess rules apply.\n\nSelect a piece and a highlighted square, or drag to move. Hint suggests a move.':
+  'Survive five nights against Morrow. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece to move. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move for free. Open the menu for a full chess game.',
+  [['Got it']],()=>{})
+$('reset').onclick=()=>modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>start(free)],['Cancel']],()=>{})
+function solutions(){
+  const past=chess.history({verbose:true}).map(move=>move.lan)
+  return nights[saved.night].lines.map(line=>line.split(' ')).filter(line=>past.every((move,i)=>line[i]===move))
+}
+function value(move){
+  const costs={p:1,n:3,b:3,r:5,q:9,k:0}
+  if(move.san.endsWith('#')) return 10000
+  const center=7-Math.abs(move.to.charCodeAt(0)-100.5)-Math.abs(Number(move.to[1])-4.5)
+  return (costs[move.captured]||0)+(costs[move.promotion]||0)+(move.san.includes('+')?.35:0)
+    +(move.san.startsWith('O-O')?.8:0)+.06*center-(move.piece==='k'?.5:0)
+}
+// In free play, favor material and development while checking the strongest immediate reply.
+function suggest(){
+  const candidates=chess.moves({verbose:true})
+  let best=null,bestScore=-Infinity
+  for(const move of candidates){
+    chess.move(move)
+    let reply=0
+    for(const answer of chess.moves({verbose:true})) reply=Math.max(reply,value(answer))
+    chess.undo()
+    const score=value(move)-reply+Math.random()*.24
+    if(score>bestScore){best=move;bestScore=score}
+  }
+  return best
+}
+$('hint').onclick=()=>{
+  clearSelection()
+  const next=free?suggest().lan:solutions()[0][chess.history().length]
+  hint=[next.slice(0,2),next.slice(2,4)]
+  say(free?'I wouldn’t trust me if I were you.':nights[saved.night].clue)
+  update()
+}
+function scare(){
+  document.body.classList.remove('hit')
+  void document.body.offsetWidth
+  document.body.classList.add('hit')
+  tone(104,28,.8,.095,0,'sawtooth');tone(90,36,1,.08,.03,'triangle')
+  if(lives===0){
+    const ghost=$('cat').cloneNode(false)
+    ghost.removeAttribute('id')
+    $('interference').append(ghost)
+    const until=performance.now()+850
+    function surge(){
+      if(performance.now()>=until){ghost.remove();return}
+      ghost.getContext('2d').drawImage($('cat'),Math.floor(Math.random()*4)-2,0)
+      requestAnimationFrame(surge)
+    }
+    surge()
+  }
+}
+function ending(){
+  finished=true;update()
+  if(free){
+    const win=chess.isCheckmate() && chess.turn()==='b'
+    const draw=chess.isDraw()
+    say(draw?'We seem to be stuck here.':win?'You let the daylight in.':'Don’t touch that dial.')
+    if(!draw&&!win) scare()
+    const reason=chess.isStalemate()?'stalemate':chess.isThreefoldRepetition()?'repetition':chess.isInsufficientMaterial()?'insufficient material':'the fifty-move rule'
+    modal('END TRANSMISSION',draw?'Draw':win?'You win':'Morrow wins',
+      draw?'Draw by '+reason+'.':'Checkmate on move '+Math.ceil(chess.history().length/2)+'.',
+      [['Play again',()=>start(true)],['Story mode',()=>start(false)]])
+    return
+  }
+  const done=saved.night===nights.length-1
+  saved.unlocked=Math.max(saved.unlocked,Math.min(4,saved.night+1));save()
+  say(done?'Please. Leave the light off.':'That was a lucky guess.')
+  tone(220,220,.8);tone(329,329,.8,.04,.2);tone(440,440,1,.05,.4)
+  setTimeout(()=>modal(done?'06:00 AM · OFF AIR':'NIGHT 0'+(saved.night+1)+' CLEAR',done?'You survived':'Checkmate',nights[saved.night].exit,
+    done?[['Play again',()=>start(false,0)],['Free play',()=>start(true)]]:
+      [['Next night',()=>start(false,saved.night+1)],['Replay',()=>start()]]),750)
+}
+function play(move){
+  const paths=free?[]:solutions().filter(line=>line[chess.history().length]===move.lan)
+  clearSelection()
+  chess.move(move);last=[move.from,move.to]
+  tone(290,85,.12,.08,0,'triangle')
+  if(chess.isGameOver() && (free || chess.isCheckmate())){ending();return}
+  if(!free&&!paths.length){
+    lives--;scare()
+    say(['That was your last heartbeat.','I can hear your heart racing.','Wrong move. I’ll take a heartbeat.'][lives],true)
+    pending=setTimeout(()=>{
+      pending=null;chess.undo();last=[];update()
+      if(!lives)modal('SIGNAL LOST','Morrow found you','The broadcast goes dark. A familiar voice whispers, “Again.”',[['Retry night',()=>start()],['Free play',()=>start(true)]])
+    },850)
+  }else{
+    pending=setTimeout(()=>{
+      const reply=free?suggest():paths[0][chess.history().length]
+      const result=chess.move(reply)
+      last=[result.from,result.to];pending=null
+      tone(200,60,.18,.08,0,'triangle')
+      if(chess.isGameOver()){ending();return}
+      if(!free) say(['','You left your queen behind.','A queen for a knight? How cruel.','The door is opening.','There is no room to breathe.'][saved.night])
+      else if(result.captured) say('I’ll keep that one.')
+      else if(chess.isCheck()) say('Check. Can you feel it?')
+      else if(chess.history().length%10===0) say('Did the sun always take this long?')
+      update()
+    },550)
+  }
+  update()
+}
+function locked(){return pending!==null || finished || !lives || $('modal').open}
+function choose(name){
+  if(locked()) return
+  const options=moves.filter(m=>m.to===name)
+  if(options.length>1){
+    modal('PROMOTION','Choose a piece','',options.map(m=>[typeNames[m.promotion].toUpperCase(),()=>play(m)]),()=>{})
+  }else if(options.length)play(options[0])
+  else{
+    const from=selected===name?null:name
+    const previousHint=hint
+    clearSelection()
+    if(from && chess.get(from)?.color==='w'){
+      if(previousHint?.[0]===from) hint=previousHint
+      selected=from
+      moves=chess.moves({square:from,verbose:true})
+    }
+    update()
+  }
+}
+board.onpointerdown=e=>{
+  if(locked() || drag || e.button!==0)return
+  const cell=e.target.closest('.square')
+  if(!cell)return
+  const name=cell.dataset.square
+  if(chess.get(name)?.color!=='w'){choose(name);return}
+  const wasSelected=selected===name
+  if(!wasSelected)choose(name)
+  drag={name,wasSelected,x:e.clientX,y:e.clientY,id:e.pointerId,img:cell.querySelector('img')}
+  board.setPointerCapture(e.pointerId)
+}
+board.onpointermove=e=>{
+  if(!drag || drag.id!==e.pointerId)return
+  if(!drag.copy){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return
+    const copy=drag.copy=drag.img.cloneNode()
+    copy.className='drag'
+    copy.style.width=copy.style.height=drag.img.width+'px'
+    drag.img.style.visibility='hidden'
+    document.body.append(copy)
+  }
+  drag.copy.style.left=e.clientX+'px'
+  drag.copy.style.top=e.clientY+'px'
+}
+function stopDrag(e){
+  if(!drag || e.pointerId!==drag.id)return
+  const {name,wasSelected,img,copy}=drag
+  copy?.remove();img.style.visibility='';drag=null
+  if(e.type!=='pointerup')return
+  const destination=document.elementFromPoint(e.clientX,e.clientY)?.closest('.square')?.dataset.square
+  if(destination && destination!==name) choose(destination)
+  else if(wasSelected&&!copy)choose(name)
+}
+board.onpointerup=board.onlostpointercapture=board.onpointercancel=stopDrag
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!locked()){clearSelection();update()}
+})
+start()

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100d19">
+  <title>Dead Air · Midnight Chess</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/chess-1.4.0.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <canvas id="land" aria-hidden="true"></canvas>
+  <header>
+    <h1><canvas id="logo" width="25" height="24" aria-hidden="true"></canvas><span>DEAD <b>AIR</b></span></h1>
+    <nav aria-label="Game options">
+      <button id="sound" aria-pressed="true" title="Toggle sound"><i data-icon="volume"></i><span>Sound on</span></button>
+      <button id="help" title="How to play"><i data-icon="help"></i><span>How to play</span></button>
+      <button id="menu" title="Game menu" aria-label="Game menu"><i data-icon="menu"></i></button>
+    </nav>
+  </header>
+  <main>
+    <section class="play" aria-label="Chessboard">
+      <div id="frame">
+        <div id="board" role="group" aria-label="White at bottom"></div>
+        <em></em><em></em><em></em><em></em>
+      </div>
+      <div class="controls">
+        <div class="turn"><i data-icon="pawn"></i><span id="turn" role="status">White to move</span></div>
+        <button id="reset"><i data-icon="reset"></i>Restart</button>
+        <button id="hint"><i data-icon="hint"></i>Hint</button>
+      </div>
+    </section>
+    <aside>
+      <section class="monitor">
+        <div class="case">
+          <div class="screen">
+            <canvas id="cat" width="192" height="126" aria-label="Morrow, a grinning black cat in a live video feed"></canvas>
+            <div class="live"><span></span>LIVE</div><div class="camera">CAM 01</div>
+          </div>
+          <div class="dial"><div></div><span></span><span></span><span></span></div>
+        </div>
+        <div class="dialogue">
+          <div class="name">MORROW <canvas id="wave" height="16" width="60"></canvas></div>
+          <p id="words" aria-live="polite"></p>
+          <button id="reply"></button>
+        </div>
+      </section>
+      <section class="mission">
+        <div class="meta"><span id="night"></span><div id="hearts"></div></div>
+        <h2 id="goal"></h2>
+        <div id="progress"></div>
+        <div id="log" aria-live="polite"></div>
+      </section>
+    </aside>
+  </main>
+  <div id="interference"></div>
+  <dialog id="modal" aria-labelledby="title">
+    <div id="kicker"></div><h2 id="title"></h2><div id="message"></div><div id="choices"></div>
+  </dialog>
+</body>
+</html>
