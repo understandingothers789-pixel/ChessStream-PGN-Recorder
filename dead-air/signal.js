@@ -150,5 +150,25 @@ const Signal = (() => {
     }
     draw(start)
   }
-  return {warn,fire,clear}
+  // The channel change uses the same tuner as board interference, but
+  // has its own canvas and lifetime so it can never trigger a chess warning.
+  function tune(screen,audio){
+    const stop=audio && hiss(audio)
+    const pen=screen.getContext('2d')
+    const frame=pen.createImageData(screen.width,screen.height)
+    function draw(){
+      for(let i=0;i<frame.data.length;i+=4){
+        const value=Math.random()*245
+        frame.data[i]=frame.data[i+1]=frame.data[i+2]=value
+        frame.data[i+3]=255
+      }
+      pen.putImageData(frame,0,0)
+      pen.fillStyle='#120f1abb'
+      pen.fillRect(0,Math.floor(Math.random()*118),screen.width,5)
+    }
+    draw()
+    const timer=reduced.matches?null:setInterval(draw,42)
+    return ()=>{clearInterval(timer);stop?.()}
+  }
+  return {warn,fire,clear,tune}
 })()

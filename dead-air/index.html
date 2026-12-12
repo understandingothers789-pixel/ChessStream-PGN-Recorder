@@ -12,11 +12,13 @@
   <script defer src="tapes.js"></script>
   <script defer src="signal.js"></script>
   <script defer src="score.js"></script>
+  <script defer src="cameo.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
   <canvas id="land" aria-hidden="true"></canvas>
   <canvas id="crossing" hidden aria-hidden="true"></canvas>
+  <canvas id="walker" width="36" height="64" hidden aria-hidden="true"></canvas>
   <div id="studio">
   <header>
     <h1><canvas id="logo" width="25" height="24" aria-hidden="true"></canvas><span>MITTENS <b>IS WATCHING</b></span></h1>
@@ -50,6 +52,11 @@
               <img src="assets/bared-teeth.webp" alt="The cat bares rows of pointed teeth" data-hearts="1" hidden>
               <img src="assets/last-heart.webp" alt="The cat opens a gaping mouth" data-hearts="0" hidden>
             </div>
+            <button id="cameo" hidden aria-label="End facecam preview">
+              <video muted playsinline></video>
+              <canvas width="192" height="126" hidden></canvas>
+              <span role="status"></span>
+            </button>
             <span id="warning" role="status"></span>
             <div class="live"><span></span>LIVE</div><div class="camera">CAM 01</div>
           </div>
@@ -71,6 +78,7 @@
   </main>
   </div>
   <canvas id="signal" aria-hidden="true" hidden></canvas>
+  <img hidden id="second-jaw" src="assets/second-jaw.webp" alt="">
   <div id="interference" aria-hidden="true"></div>
   <section id="transmission" hidden aria-live="polite">
     <img hidden class="ending-art" id="kitten" src="assets/kitten.webp" alt="Tiny Mittens sits in a pool of light inside the grinning cat’s mouth.">
@@ -89,6 +97,15 @@
     </section>
     <div id="recordings" hidden></div>
     <input id="save-file" type="file" accept=".json" hidden>
+    <section id="camera-settings" hidden>
+      <label><input type="checkbox" id="cameo-on"> Show my face on restart</label>
+      <label for="duration">Time on TV <output id="seconds" for="duration"></output></label>
+      <input type="range" id="duration" min="0.5" max="5" step="0.5">
+      <label for="device">Video source</label>
+      <select id="device"></select>
+      <button id="find-cameras">Find cameras</button>
+      <p id="camera-info" role="status"></p>
+    </section>
     <div id="choices"></div>
   </dialog>
 </body>

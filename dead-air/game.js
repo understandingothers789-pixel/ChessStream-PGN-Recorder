@@ -39,6 +39,11 @@ function readProgress(data){
 let stored
 try {stored=JSON.parse(localStorage.getItem('dead-air-v1'))} catch {}
 const saved={...readProgress(stored??{}),layout:stored?.layout,sound:stored?.sound!==false,music:stored?.music!==false}
+const cameraPrefs=saved.camera={
+  on:stored?.camera?.on===true,
+  device:typeof stored?.camera?.device==='string'?stored.camera.device:'',
+  seconds:Number.isFinite(stored?.camera?.seconds)?Math.min(5,Math.max(.5,stored.camera.seconds)):1
+}
 let assisted=false
 function nightId(){return saved.tape+'-'+saved.night}
 function checkpoint(turns){
@@ -240,10 +245,10 @@ function update(){
     pending?opponent:king?'In check':'White to move'
   $('log').textContent=hint?'Try '+hint[0]+' → '+hint[1]:hist.length?hist.slice(-6).join('  '):free?'Standard chess · You play White':'You play as White.'
   $('log').scrollLeft=$('log').scrollWidth
-  $('reset').disabled=!!pending || finished || !lives
+  $('reset').disabled=Cameo.active || !!pending || finished || !lives
   $('hint').disabled=!!run || $('reset').disabled
   $('reply').hidden=!!run
-  $('reply').disabled=!!pending || finished || !lives
+  $('reply').disabled=$('reset').disabled
   $('tape').disabled=$('menu').disabled=$('help').disabled=!!pending || finished || !lives
 }
 function clearSelection(){
@@ -256,6 +261,7 @@ function clearSelection(){
   replyLabel()
 }
 function start(mode=false,night=saved.night,tape=saved.tape,challenge=null){
+  Cameo.end()
   Art.hideVisitor()
   stopPurr()
   clearTimeout(pending);pending=null;finished=false;free=mode
@@ -301,10 +307,13 @@ function start(mode=false,night=saved.night,tape=saved.tape,challenge=null){
   if(!free && !run && nights[night].purr && !point?.turns)playPurr()
   say(line)
   update()
+  patrolDelay=level===4?2:6
   if(level===4 && !document.hidden)walkBoard()
   else quietSeconds=level===4?0:5
 }
 function modal(kicker,title,message,actions,cancel=null,archive=null){
+  Cameo.end()
+  Cameo.closeSettings()
   Art.hideVisitor()
   Signal.clear()
   $('kicker').textContent=kicker
@@ -354,7 +363,7 @@ function chooseNight(tape){
 function runPrompt(back,restart=false){
   modal('MIDNIGHT RUN · BEST '+saved.best+'/5',restart?'Restart run?':'Midnight Run',
     'Five random puzzles. Mate in one through five. Three hearts for the whole run. No hints. Your story progress is kept.',
-    [[run?'New run':'Start run',newRun],['Back',back]],back)
+    [[run?'New run':'Start run',()=>{const again=!!run;newRun();if(again)restartIntro()}],['Back',back]],back)
 }
 const runLines=[
   'Five locks on the door. Let’s see if we can get through before she does.',
@@ -384,7 +393,7 @@ function finishRun(won){
     'The scratching stops. Under the door, a paw slides you the key. It’s warm.'
   modal('MIDNIGHT RUN · '+count+'/5 · BEST '+saved.best+'/5',
     !won?'Caught':lives===3?'Perfect escape':'You escaped',text,
-    [['New run',newRun],['Story mode',()=>start()]],null,won?run[round]:null)
+    [['New run',()=>{newRun();restartIntro()}],['Story mode',()=>start()]],null,won?run[round]:null)
 }
 // Ending playback never changes the story bookmark or an active Midnight Run.
 function archiveMenu(){
@@ -497,7 +506,7 @@ function menu(){
     ['Resume'],free || run?['Story mode',()=>start()]:['Free play',()=>start(true)],
     ['Midnight Run',()=>runPrompt(menu)],['Tape archive',archiveMenu],
     ['Choose tape',chooseTape],['Choose night',()=>chooseNight(saved.tape)],
-    ['Layout',chooseLayout],
+    ['Layout',chooseLayout],['Settings',cameraSettings],
     [saved.music?'Mute music':'Enable music',()=>{saved.music=!saved.music;save();menu()}]
   ],()=>{})
 }
@@ -507,10 +516,45 @@ $('help').onclick=()=>run?runPrompt(()=>{}):modal('FIELD NOTES','How to play',fr
   'Play a full game against Mittens. You are White. Checkmate wins. Standard chess rules apply.\n\nSelect a piece and a highlighted square, or drag to move. Use arrows and Enter on the keyboard. Hint suggests a move.':
   'Three tapes. Five nights each. Tap the tape number to switch runs. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece, or use the arrow keys and Enter. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move. Ask a question to switch cameras. The menu also offers free play.',
   [['Got it']],()=>{})
-$('reset').onclick=()=>run?runPrompt(()=>{},true):modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>{
-  if(!free)delete saved.checkpoints[nightId()]
-  start(free)
-}],['Cancel']],()=>{})
+function cameraSettings(){
+  modal('SETTINGS','TV facecam','Video only. Tap the TV or press Esc to skip.',[
+    ['Done',Cameo.closeSettings],['Test on TV',showCamera]
+  ],menu)
+  Cameo.setup(cameraPrefs,save)
+}
+function showCamera(){
+  Cameo.closeSettings()
+  Art.hideVisitor()
+  Signal.clear()
+  restoreFeed()
+  Cameo.show(cameraPrefs,saved.sound?audio:null,()=>{
+    update()
+    if(!free && round===4 && !document.hidden && !$('modal').open)walkBoard()
+  })
+  update()
+}
+function restartIntro(){
+  if(cameraPrefs.on)showCamera()
+}
+function restartNight(night=saved.night,tape=saved.tape){
+  delete saved.checkpoints[tape+'-'+night]
+  start(false,night,tape)
+  restartIntro()
+}
+function restartOptions(){
+  const options=[]
+  if(saved.night)options.push(['Night 1 · This tape',()=>restartNight(0)])
+  if(saved.tape)options.push(['Tape 1 · Night 1',()=>restartNight(0,0)])
+  return options
+}
+$('reset').onclick=()=>{
+  if(run)return runPrompt(()=>{},true)
+  const choices=free?[['Restart',()=>{start(true);restartIntro()}]]:
+    [['Restart',()=>restartNight()],...restartOptions()]
+  modal('REWIND',free?'Restart game?':'Restart night?',
+    free?'This will clear the current game.':choices.length===1?'Return to the opening position with three hearts.':'Restart this night or go back to the first puzzle. Only the chosen night resets. Stars and unlocks stay.',
+    [...choices,['Cancel']],()=>{})
+}
 function currentStep(){
   return nights[round].steps[chess.history().length/2]
 }
@@ -616,10 +660,13 @@ function loseHeart(target){
 }
 function scare(pitch){
   document.body.classList.add('hit')
-  const face=interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
+  interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
   if(lives===2)glassTaps(.42)
   playPurr(lives===2 ? .68 : .24,pitch,pitch>1 ? .76 : 1.53)
-  const ghost=face.cloneNode(false)
+  // The TV is one step behind the thing that escapes from it.
+  const reveal=lives?document.querySelector('#visitor [data-hearts="'+(lives-1)+'"]'):$('second-jaw')
+  const ghost=reveal.cloneNode(false)
+  ghost.hidden=false
   // On the last miss the new face appears on the TV first, then takes over.
   if(lives)ghost.className='intruder'
   else ghost.id='last-heart'
@@ -705,7 +752,7 @@ function lostEnding(){
   pending=null
   update()
   if(run){finishRun(false);return}
-  const actions=[['Retry night',()=>start()],['Free play',()=>start(true)]]
+  const actions=[['Retry night',()=>restartNight()],...restartOptions(),['Free play',()=>start(true)]]
   if(saved.night!==nights.length-1){
     modal('SIGNAL LOST','Mittens found you','You take your hands off the board. In the dark glass, your reflection keeps playing. It looks up only when you tap twice.',actions)
     return
@@ -730,7 +777,7 @@ function clearNight(){
     pending=null
     if(!finale){
       modal('NIGHT 0'+(saved.night+1)+(perfect?' · ★ PERFECT':' CLEAR'),'Checkmate',night.exit,
-        [['Next night',()=>start(false,saved.night+1)],['Replay',()=>start()]],null,night)
+        [['Next night',()=>start(false,saved.night+1)],['Replay',()=>restartNight()]],null,night)
       return
     }
     transmission(false,showCredits)
@@ -740,7 +787,7 @@ function showCredits(){
   const next=(saved.tape+1)%tapes.length
   const night=nights[round]
   modal('TAPE 0'+(saved.tape+1)+(lives===3 && !assisted?' · ★ PERFECT':' · OFF AIR'),'You survived',night.exit,
-    [[next?'Next tape':'Play again',()=>start(false,0,next)],['Choose tape',chooseTape],
+    [[next?'Next tape':'Play again',()=>next?start(false,0,next):restartNight(0,0)],['Choose tape',chooseTape],
      ['Replay ending',()=>transmission(false,showCredits)]],null,night)
 }
 function ending(){
@@ -758,7 +805,7 @@ function ending(){
     const reason=chess.isStalemate()?'stalemate':chess.isThreefoldRepetition()?'repetition':chess.isInsufficientMaterial()?'insufficient material':'the fifty-move rule'
     modal('END TRANSMISSION',draw?'Draw':win?'You win':'Mittens wins',
       draw?'Draw by '+reason+'.':'Checkmate on move '+Math.ceil(chess.history().length/2)+'.',
-      [['Play again',()=>start(true)],['Story mode',()=>start(false)]])
+      [['Play again',()=>{start(true);restartIntro()}],['Story mode',()=>start(false)]])
     return
   }
   if(run){
@@ -801,7 +848,7 @@ function play(move){
   }
   update()
 }
-function locked(){return pending!==null || finished || !lives || $('modal').open}
+function locked(){return Cameo.active || pending!==null || finished || !lives || $('modal').open}
 function choose(name){
   if(locked()) return
   const options=moves.filter(m=>m.to===name)
@@ -834,7 +881,7 @@ function syncSnow(){
     })
   }
 }
-let quietSeconds=5
+let quietSeconds=5,patrolDelay=6
 function walkBoard(){
   Art.visit(()=>{
     quietSeconds=5
@@ -845,7 +892,12 @@ function walkBoard(){
   quietSeconds=0
 }
 setInterval(()=>{
-  if(document.hidden || locked() || !$('crossing').hidden)return
+  if(document.hidden || locked())return
+  if(!free && $('walker').hidden && --patrolDelay<=0){
+    Art.patrol()
+    patrolDelay=7+Math.floor(Math.random()*9)
+  }
+  if(!$('crossing').hidden)return
   if(quietSeconds>0){quietSeconds--;return}
   if(!free && round===4){walkBoard();return}
   if(Math.random()<.045){

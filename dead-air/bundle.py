@@ -10,7 +10,7 @@ def build():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     for portrait in ("assets/interruption.webp", "assets/crooked-smile.webp",
                      "assets/behind-glass.webp", "assets/bared-teeth.webp",
-                     "assets/last-heart.webp",
+                     "assets/last-heart.webp", "assets/second-jaw.webp",
                      "assets/levy.webp", "assets/off-air.webp",
                      "assets/kitten.webp", "assets/doubles.webp", "assets/rescue.webp"):
         image = b64encode((ROOT / portrait).read_bytes()).decode("ascii")
@@ -23,7 +23,7 @@ def build():
 
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{styles}</style>")
     scripts = []
-    for filename in ("vendor/chess-1.4.0.js", "art.js", "tapes.js", "signal.js", "score.js", "game.js"):
+    for filename in ("vendor/chess-1.4.0.js", "art.js", "tapes.js", "signal.js", "score.js", "cameo.js", "game.js"):
         html = html.replace(f'  <script defer src="{filename}"></script>\n', "")
         script = (ROOT / filename).read_text(encoding="utf-8")
         scripts.append(f"<script>{script}</script>")

@@ -13,7 +13,7 @@ GAME = "LIVE | MITTENS - Brave (game + audio)"
 STRETCH, SCALE_OUTER = 1, 3
 
 
-def extend(collection):
+def extend(collection, *, facecam=False):
     sources = collection["sources"]
 
     def find(kind, prefix=""):
@@ -76,7 +76,12 @@ def extend(collection):
     scene(vertical_template, SHORTS, 1080, 1920, (48, 56, 448, 252))
     # Only main-canvas scenes belong in scene_order. Aitum uses canvas_uuid.
     collection["scene_order"].insert(0, {"name": VIDEO})
-    collection.update(name=collection["name"] + " + Mittens", current_scene=VIDEO,
+    suffix = " + Mittens TV" if facecam else " + Mittens"
+    if facecam:
+        # OBS 33 frontend/utility/VCamConfig.hpp enumerates SourceOutput as 2.
+        # ProgramView (3) would send the captured game back into its own TV.
+        collection["virtual-camera"] = {"type2": 2, "source": camera["name"]}
+    collection.update(name=collection["name"] + suffix, current_scene=VIDEO,
                       current_program_scene=VIDEO)
 
 
@@ -84,9 +89,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("export", type=Path)
     parser.add_argument("output", type=Path, help="New .json or .zip file")
+    parser.add_argument("--facecam", action="store_true",
+                        help="Route only the Chess Potter source to OBS Virtual Camera")
     args = parser.parse_args()
     project = json.loads(args.export.read_text(encoding="utf-8-sig"))
-    extend(project)
+    extend(project, facecam=args.facecam)
     data = json.dumps(project, ensure_ascii=False, indent=2)
     if args.output.suffix.lower() == ".zip":
         with ZipFile(args.output, "x", compression=ZIP_DEFLATED) as archive:

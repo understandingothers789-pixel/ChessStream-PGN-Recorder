@@ -224,6 +224,10 @@ const Art = (() => {
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   let walkTimer
   function hideVisitor(){
+    stopPatrol()
+    hideCat()
+  }
+  function hideCat(){
     clearInterval(walkTimer)
     path.hidden=true
     path.classList.remove('on-board','changed')
@@ -292,7 +296,7 @@ const Art = (() => {
           path.classList.add('changed')
           onChange()
         }
-        if(t-changedAt>=.22){hideVisitor();return}
+        if(t-changedAt>=.22){hideCat();return}
         pen.clearRect(0,0,path.width,40)
         pen.save()
         pen.translate(reverse?path.width-stop:stop,20)
@@ -320,7 +324,7 @@ const Art = (() => {
       }
       const travel=rest?0:Math.min(0,t-approach)+Math.max(0,t-approach-pause)
       const x=stop+travel*stride
-      if((rest && t>pause) || x>path.width+47){hideVisitor();return}
+      if((rest && t>pause) || x>path.width+47){hideCat();return}
       const turn=rest?1:Math.max(0,Math.min(1,(t-approach)*3,(approach+pause-t)*3))
       const phase=travel*stride*Math.PI/13
       const lift=Math.round(Math.abs(Math.sin(phase)))
@@ -367,6 +371,105 @@ const Art = (() => {
     path.hidden=false
     paint()
     walkTimer=setInterval(paint,motion.matches && !lane?250:50)
+  }
+
+  // The red-hooded bot patrols vertically, independently of the kitten.
+  // Use the gutter that stays inside the recording, even in a wide window.
+  const walker=canvas('walker'), brush=walker.getContext('2d')
+  let patrolTimer,goingUp=false
+  function stopPatrol(){
+    clearInterval(patrolTimer)
+    walker.hidden=true
+  }
+  function patrol(){
+    stopPatrol()
+    const stage=document.body.getBoundingClientRect()
+    const frame=canvas('frame').getBoundingClientRect()
+    const layout=document.documentElement.dataset.layout
+    const stacked=layout==='shorts'||document.querySelector('.monitor').getBoundingClientRect().width>=frame.width*.9
+    const gap=stacked?stage.right-frame.right:frame.left-stage.left
+    const width=Math.min(94,frame.width*.13,Math.max(32,gap*.84))
+    const height=width*64/36
+    const x=stacked?stage.width-gap/2-width/2:(gap-width)/2
+    walker.style.width=width+'px'
+    walker.style.left=Math.max(0,Math.min(stage.width-width,x))+'px'
+    const top=frame.top-stage.top+(layout==='video'?stage.height*.112:0)
+    const bottom=frame.bottom-stage.top-height
+    // Stop above the 16:9 OBS facecam, keeping the eyes in the shot.
+    const pauseY=layout==='video'?stage.height*.44-height:(top+bottom)/2
+    const up=goingUp
+    goingUp=!goingUp
+    const start=performance.now()
+    const {box,oval,line,glow}=tools(brush)
+    const black='#110b18',red='#ba1224',skin='#edab8e',shadow='#770f25'
+    function draw(){
+      const t=(performance.now()-start)/1000
+      const still=motion.matches
+      if(t>(still?1.3:7.5)){stopPatrol();return}
+      // Pause mid-stride, face the viewer, then finish the walk.
+      const stare=still || (t>3.05 && t<4.45)
+      const elapsed=still?3:Math.min(3,t)+Math.max(0,t-4.5)
+      const progress=up?6-elapsed:elapsed
+      const y=progress<=3?top+(pauseY-top)*progress/3:pauseY+(bottom-pauseY)*(progress-3)/3
+      walker.style.top=y+'px'
+      walker.style.opacity=still?1:Math.min(1,t*4,(7.5-t)*4)
+      const phase=Math.sin(elapsed*3*Math.PI)
+      const facing=!up || stare
+      brush.clearRect(0,0,36,64)
+      oval(18,60,13,2,'#08041191')
+      for(const side of [-1,1]){
+        const foot=56+Math.round(3*side*phase)
+        const x=18+side*5
+        box(x-4,40,8,foot-38,black)
+        box(x-3,41,5,foot-41,'#322536')
+        box(x-4,foot-1,9,4,black)
+        box(x-3,foot+1,7,1,'#795563')
+      }
+      brush.save()
+      brush.translate(18,Math.round(2*Math.abs(phase)))
+      for(const side of [-1,1]){
+        const y=40-Math.round(4*phase*side)
+        line(9*side-3,26,12*side-3,y-5,black,7)
+        line(9*side-2,26,12*side-2,y-4,shadow,5)
+        line(10*side-1,26,13*side-1,y-5,red,2)
+        oval(12*side,y+1,2,3,skin)
+      }
+      oval(0,26,12,6,black)
+      box(-10,26,21,18,black)
+      box(-9,26,19,16,red)
+      oval(0,25,11,5,'#e62831')
+      oval(0,26,9,5,shadow)
+      if(facing){
+        line(-8,25,0,31,black);line(8,25,0,31,black)
+        for(const d of [-1,1])box(3*d,29,1,6,'#421324')
+        box(-6,37,13,3,shadow)
+      }
+      if(stare)brush.rotate(-.16)
+      oval(0,13,11,12,'#090510')
+      if(facing){
+        oval(0,15,9,10,skin)
+        box(-7,5,15,2,black)
+        box(-10,13,21,1,black)
+        for(const d of [-1,1]){
+          const x=4*d
+          oval(x,14,4,4,black);oval(x,14,3,3,'#fff0da')
+          oval(x,14,1,2,stare?'#ff002c':black)
+          if(stare)glow(x,14,6,'#ff112299')
+          line(2*d,10,6*d,9,black)
+          line(0,19,4*d,20,black)
+          line(3*d,21,2*d,24,black)
+        }
+        box(-1,21,3,5,black)
+        if(stare)box(-2,20,5,1,'#fff6d8')
+      }else{
+        box(-6,20,13,4,black)
+        oval(0,27,8,6,shadow)
+      }
+      brush.restore()
+    }
+    walker.hidden=false
+    draw()
+    patrolTimer=setInterval(draw,motion.matches?200:50)
   }
 
   // Each sprite is mirrored across its center, except for the knight.
@@ -692,5 +795,5 @@ const Art = (() => {
       angryUntil=angry?talkUntil-.8:0
     }
   }
-  return {landscape, skin, visit, hideVisitor, react:portrait()}
+  return {landscape, skin, visit, patrol, hideVisitor, react:portrait()}
 })()

@@ -36,6 +36,18 @@ an eclipse and a blood-red eye. Each has its own board, scenery and piece palett
 night controls the art even as the number of moves remaining drops.
 The original silhouettes and move highlights carry through all five styles.
 
+## TV facecam
+
+In **☰ → Settings**, enable **Show my face on restart**, select a camera and
+set the duration from 0.5 to 5 seconds. **Test on TV** plays the effect once.
+The default is one second. The feature starts disabled. The game requests
+video only and keeps no recording. Press Escape to skip.
+
+For the [ChessKingTattoo](https://github.com/understandingothers789-pixel/ChessKingTattoo)
+feed, see [OBS Virtual Camera setup](RECORDING.md#put-your-face-on-the-in-game-tv).
+Add `--facecam` to the collection generator command to route the Chess Potter
+source into OBS Virtual Camera in a separate **+ Mittens TV** collection.
+
 ## Story progress
 
 Clear a night with all three hearts and without using a hint to earn a star.
@@ -44,7 +56,8 @@ you’ve found. A diamond marks a night you’ve cleared without earning a star.
 
 When browser storage is available, each unfinished story night remembers your
 position, hearts and hint use across reloads and mode changes. **Restart**
-resets the current night. The game also remembers unlocks and sound settings.
+lets you reset the current night, jump back to Night 1 of this tape or start
+from Tape 1. Only the chosen night resets. The game keeps your unlocks and stars.
 
 Browsers can give each downloaded copy separate storage. To carry progress
 over, open **Tape archive → Transfer save → Download save** in the old copy.
@@ -67,7 +80,8 @@ Watch the forest and the gap below the monitor. Mittens sometimes walks
 behind the panels, pauses and turns to look at you. Reduced motion shows
 a still glimpse instead. On Night 5 the cat walks onto a less crowded row
 of the board, changes for a moment, then vanishes. She returns throughout
-the puzzle. The overlay lets clicks and drags pass through. The fluttering purr rises or falls in pitch after a mistake.
+the puzzle. The red-hooded bot walks up and down the edge of the screen,
+stopping briefly to stare. Both visitors let clicks and drags pass through. The fluttering purr rises or falls in pitch after a mistake.
 
 During puzzles, hover a selected piece over the wrong enemy piece and the
 TV fills with snow and hisses. Even the right piece can have the wrong

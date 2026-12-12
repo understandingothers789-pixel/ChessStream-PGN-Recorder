@@ -10,7 +10,7 @@ The game itself works offline.
    Choose **☰ → Layout**, select your format and press **F11**. Leave that tab
    selected and the window open. The game remembers the layout.
 2. In OBS, use **Scene Collection → Import** and select **Mittens-OBS.json**.
-   Switch to the new collection ending in **+ Mittens**. Your original collection
+   Switch to the new collection ending in **+ Mittens TV** (or **+ Mittens** for the standard version). Your original collection
    stays available separately. This import adds two scenes to your existing set.
 3. Choose the matching scene and check that the whole board and TV are visible.
    Check for movement on the game audio and mic meters. The game plays sudden
@@ -27,6 +27,29 @@ select the matching scene before starting the next recording. Check that
 the output resolution in your OBS profile and Aitum settings matches the
 table. The JSON is a scene collection and leaves your encoder, file location
 and recording hotkeys alone.
+
+## Put your face on the in-game TV
+
+1. Start ChessKingTattoo as usual. Check that the Chess Potter camera in OBS
+   shows the filtered picture. Keep the filter running.
+2. In the **+ Mittens TV** collection the virtual camera is set to **Source**
+   with **LIVE | FACECAM — Chess Potter Native Camera** selected. To use your
+   existing collection instead, use the gear by **Start Virtual Camera** and
+   choose those settings. Program output would show the game inside itself.
+3. Click **Start Virtual Camera**. Open **☰ → Settings** in the game. If
+   needed, click **Find cameras** and allow camera access in Brave.
+4. Pick **OBS Virtual Camera** and use **Test on TV**. You can also select a
+   webcam directly if it is available. Turn on **Show my face on restart**
+   and set the duration. Settings save as you change them.
+5. Confirm a restart. Your face appears for the selected time. A brief burst
+   of static hands the TV back to Mittens or the bot. Tap the TV or press
+   Escape to skip. The game releases its video stream after the cut.
+   OBS Virtual Camera keeps running until you stop it in OBS.
+
+For just the TV appearance, hide the separate camera and gold frame in
+the recording scene. The virtual camera should still target the camera
+source. Test before recording. If you see the whole game inside the TV,
+stop the virtual camera and check its output type.
 
 ## Framing and sound
 
