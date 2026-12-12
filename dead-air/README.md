@@ -6,7 +6,8 @@ the host disappears.
 Open **index.html** in a modern browser. The game works offline. For a single
 downloadable file, run `python bundle.py` and open **dist/Dead-Air.html**.
 
-Play White and force checkmate within the move limit. Click or drag a piece.
+Play White. Night one is mate in one. Each night adds one move, up to mate
+in five on the final night. Click or drag a piece.
 A wrong move costs a heart and rewinds. Lose the last heart and you can retry
 that night. The arrow beneath Morrow's feed lets you ask him questions.
 Hint shows a move. The menu lets you revisit unlocked nights or play standard

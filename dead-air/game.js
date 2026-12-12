@@ -11,37 +11,53 @@ const icons = {
 }
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
+// Each step pairs White's move with the defense that holds out longest.
 const nights = [
   {
     fen:'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4',
-    lines:['h5f7'],
     intro:'Still awake? Good. I need someone to play with.',
     exit:'The host’s chair is empty. His microphone is still warm.',
-    clue:'The queen and bishop are looking at the same pawn.'
+    steps:[
+      {move:'h5f7', clue:'The queen and bishop are looking at the same pawn.'}
+    ]
   },{
     fen:'rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6',
-    lines:['c4f7 e8e7 c3d5'],
     intro:'I took his queen, too. He made such a lovely sound.',
     exit:'You unplug the monitor. A small red light comes back on.',
-    clue:'Give check with the bishop, then bring in a knight.'
+    steps:[
+      {move:'c4f7', reply:'e8e7', clue:'Check with the bishop. Make the king step forward.', taunt:'You left your queen behind.'},
+      {move:'c3d5', clue:'Bring the other knight into the center.'}
+    ]
   },{
-    fen:'4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16',
-    lines:['b3b8 d7b8 d1d8'],
+    fen:'4kb1r/p2r1ppp/4q3/1B2p1B1/4P3/1Q6/PPP2PPP/2KR4 w - - 0 1',
     intro:'Why did you unplug me? I can still see you.',
     exit:'A voice cuts through the static. “Keep him on the board. Whatever you hear, keep playing.”',
-    clue:'Lure the knight off the d-file. The rook needs a clear path.'
+    steps:[
+      {move:'b5d7', reply:'e6d7', clue:'Take the rook with the bishop that pins it.', taunt:'I traded a tower for a key.'},
+      {move:'b3b8', reply:'d7c8', clue:'Send your queen straight up to the back rank.', taunt:'I can hear it turning.'},
+      {move:'b8c8', clue:'Take the queen. Your bishop guards the escape square.'}
+    ]
   },{
-    fen:'6rk/6pp/8/4Q2N/8/8/5PPP/6K1 w - - 0 1',
-    lines:['e5g5 h7h6 g5g6 g8f8 g6g7','e5g3 h7h6 g3g6 g8f8 g6g7'],
+    fen:'4r1k1/4qpp1/8/6N1/8/8/4QPP1/6KR w - - 0 1',
     intro:'That scratching at the door? I hear it on my side, too.',
     exit:'The feed shows your chair. A paw reaches up behind it. One more game until sunrise.',
-    clue:'Put your queen on the g-file. Move her closer when the pawn steps forward.'
+    steps:[
+      {move:'h1h8', reply:'g8h8', clue:'Give up the rook to draw the king into the corner.', taunt:'One knock.'},
+      {move:'e2h5', reply:'h8g8', clue:'Slide your queen onto the file your rook just cleared.', taunt:'Two knocks.'},
+      {move:'h5h7', reply:'g8f8', clue:'Check from the square your knight protects on the h-file.', taunt:'Three. You should have locked it.'},
+      {move:'h7h8', clue:'Finish where the rook fell.'}
+    ]
   },{
-    fen:'5rk1/5Npp/4Q3/8/8/8/5PPP/6K1 w - - 0 1',
-    lines:['f7h6 g8h8 e6g8 f8g8 h6f7'],
+    fen:'5rk1/6pp/3Q4/6N1/8/8/3r1PPP/6K1 w - - 0 1',
     intro:'One of us gets to leave this room. Your move.',
     exit:'Daylight. The door swings open. The host is alive, asleep by the stairs. Behind you, an empty chair begins to purr.',
-    clue:'Double check first. Sacrifice your queen to trap the king behind his own rook.'
+    steps:[
+      {move:'d6e6', reply:'g8h8', clue:'Move the queen one square right to check along the diagonal.', taunt:'I can see the sun.'},
+      {move:'g5f7', reply:'h8g8', clue:'Check with the knight on the queen’s diagonal.', taunt:'Close the curtains.'},
+      {move:'f7h6', reply:'g8h8', clue:'Move the knight to the edge for a double check.', taunt:'Please.'},
+      {move:'e6g8', reply:'f8g8', clue:'Give up your queen to make the rook seal the exit.', taunt:'There is no room to breathe.'},
+      {move:'h6f7', clue:'Return the knight to f7 for a smothered mate.'}
+    ]
   }
 ]
 const interviews = [
@@ -193,7 +209,7 @@ function update(){
   $('night').textContent=free?'FREE PLAY':'NIGHT 0'+(saved.night+1)+' / 05'
   $('hearts').innerHTML=free?'':[0,1,2].map(i=>heart(i<lives)).join('')
   $('hearts').setAttribute('aria-label',lives+' lives remaining')
-  const left=Math.ceil(night.lines[0].split(' ').length/2)-Math.floor(hist.length/2)
+  const left=night.steps.length-Math.floor(hist.length/2)
   $('goal').textContent=free?'Defeat Morrow':finished?'Checkmate':('Mate in '+left+(left===1?' move':' moves'))
   $('progress').innerHTML=free?'':nights.map((_,i)=>'<span class="'+(i<=saved.night?'lit':'')+'"></span>').join('')
   $('turn').textContent=finished?'Game over':!lives?'Signal lost':document.body.classList.contains('hit')?'Rewinding…':pending?'Morrow’s turn':king?'In check':'White to move'
@@ -238,7 +254,7 @@ function menu(){
   modal('DEAD AIR','Game menu','',[
     ['Resume'],[free?'Story mode':'Free play',()=>start(!free)],
     ['Choose night',()=>modal('STORY MODE','Choose night','Clear a night to unlock the next one.',
-      [...nights.slice(0,saved.unlocked+1).map((_,i)=>['Night 0'+(i+1),()=>start(false,i)]),['Back',menu]],menu)]
+      [...nights.slice(0,saved.unlocked+1).map((night,i)=>['Night 0'+(i+1)+' · Mate in '+night.steps.length,()=>start(false,i)]),['Back',menu]],menu)]
   ],()=>{})
 }
 $('menu').onclick=menu
@@ -247,9 +263,8 @@ $('help').onclick=()=>modal('FIELD NOTES','How to play',free?
   'Survive five nights against Morrow. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece to move. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move for free. Open the menu for a full chess game.',
   [['Got it']],()=>{})
 $('reset').onclick=()=>modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>start(free)],['Cancel']],()=>{})
-function solutions(){
-  const past=chess.history({verbose:true}).map(move=>move.lan)
-  return nights[saved.night].lines.map(line=>line.split(' ')).filter(line=>past.every((move,i)=>line[i]===move))
+function currentStep(){
+  return nights[saved.night].steps[chess.history().length/2]
 }
 function value(move){
   const costs={p:1,n:3,b:3,r:5,q:9,k:0}
@@ -274,9 +289,9 @@ function suggest(){
 }
 $('hint').onclick=()=>{
   clearSelection()
-  const next=free?suggest().lan:solutions()[0][chess.history().length]
+  const next=free?suggest().lan:currentStep().move
   hint=[next.slice(0,2),next.slice(2,4)]
-  say(free?'I wouldn’t trust me if I were you.':nights[saved.night].clue)
+  say(free?'I wouldn’t trust me if I were you.':currentStep().clue)
   update()
 }
 function staticBurst(seconds){
@@ -359,21 +374,21 @@ function ending(){
       [['Next night',()=>start(false,saved.night+1)],['Replay',()=>start()]]),750)
 }
 function play(move){
-  const paths=free?[]:solutions().filter(line=>line[chess.history().length]===move.lan)
+  const step=free?null:currentStep()
   clearSelection()
   chess.move(move);last=[move.from,move.to]
   tone(290,85,.12,.08,0,'triangle')
   if(chess.isGameOver() && (free || chess.isCheckmate())){ending();return}
-  if(!free&&!paths.length){
+  if(step && step.move!==move.lan){
     loseHeart()
   }else{
     pending=setTimeout(()=>{
-      const reply=free?suggest():paths[0][chess.history().length]
+      const reply=free?suggest():step.reply
       const result=chess.move(reply)
       last=[result.from,result.to];pending=null
       tone(200,60,.18,.08,0,'triangle')
       if(chess.isGameOver()){ending();return}
-      if(!free) say(['','You left your queen behind.','A queen for a knight? How cruel.','The door is opening.','There is no room to breathe.'][saved.night])
+      if(!free) say(step.taunt)
       else if(result.captured) say('I’ll keep that one.')
       else if(chess.isCheck()) say('Check. Can you feel it?')
       else if(chess.history().length%10===0) say('Did the sun always take this long?')

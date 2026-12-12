@@ -258,10 +258,8 @@ const Art = (() => {
     const wave=canvas('wave').getContext('2d')
     // Draw one side of the kitten in whole pixels, then reflect it across the muzzle.
     function kitten(t, angry, blink) {
-      const fur='#938e94', shadow='#575362', stripe='#302d3a'
-      const cream='#d0cace', light='#f2e8da', blush='#988384'
-      const mid='#b7afb2'
-      const rng=rand(237)
+      const fur='#efc596', shadow='#dca578', stripe='#b9774b'
+      const cream='#ffe1b9', light='#fff6e6'
       function mirror(x,y,w,h,color){
         box(96+x,y,w,h,color)
         box(97-x-w,y,w,h,color)
@@ -284,75 +282,66 @@ const Art = (() => {
         }
       }
 
-      oval(96,133,46,41,ink)
-      oval(96,135,44,41,shadow)
-      oval(96,139,36,42,mid)
-      patch([[0,102],[28,104],[22,118],[23,114],[17,125],[18,120],[11,130],[0,130]],cream)
-      patch([[0,106],[20,111],[11,121],[12,117],[5,124],[5,119],[0,128]],light)
-      // Pink ears, tufts and rim lighting.
-      patch([[10,32],[40,6],[47,4],[51,8],[51,25],[46,58]],ink)
-      patch([[11,34],[41,8],[47,7],[49,13],[46,51]],fur)
-      patch([[15,33],[43,9],[46,8],[42,13],[25,32]],mid)
-      patch([[24,31],[44,13],[46,19],[42,48]],'#903f55')
-      patch([[28,30],[43,16],[41,41]],'#ee927f')
-      patch([[35,31],[44,24],[39,34],[44,32],[41,45],[30,38]],cream)
-      oval(96,65,52,44,ink)
-      oval(96,66,50,43,fur)
-      patch([[40,51],[51,56],[48,57],[55,68],[50,67],[56,78],[50,77],[51,83],[36,97]],ink)
-      patch([[38,51],[48,56],[53,65],[48,64],[54,75],[47,72],[49,80],[37,92]],fur)
-      patch([[31,69],[51,76],[46,76],[48,82],[38,94],[39,90],[27,103],[16,106]],mid)
-      patch([[0,23],[8,23],[3,35],[0,40]],shadow)
-      patch([[9,23],[18,25],[11,35],[9,42],[7,35]],stripe)
-      patch([[21,28],[30,31],[14,43]],stripe)
-      patch([[33,34],[42,42],[36,40],[24,43]],shadow)
-      patch([[38,53],[47,49],[48,57],[45,60]],stripe)
-      patch([[38,69],[51,62],[52,67],[44,73]],stripe)
-      patch([[35,76],[51,72],[47,78],[41,81]],shadow)
-      for(let i=0;i<38;i++){
-        const x=Math.floor(rng()*37)
-        const y=Math.round(27+x*x*.01+rng()*12)
-        stroke(x,y,x+1,y-2,rng()<.5?'#cbc5bf':'#77727d')
-      }
-      // Silver cheeks and the pale markings around the eyes and whiskers.
-      patch([[0,43],[7,54],[13,71],[25,79],[42,81],[35,91],[39,89],[24,102],[0,108]],cream)
-      patch([[0,44],[5,57],[8,66],[11,77],[0,81]],mid)
-      patch([[6,74],[23,80],[29,87],[21,90],[24,92],[10,99],[0,98],[0,83]],light)
-      patch([[11,80],[32,75],[39,76],[33,81],[22,83]],shadow)
-      patch([[21,88],[43,81],[36,87],[31,88]],fur)
-      patch([[7,48],[17,40],[29,39],[36,45],[26,43],[14,48]],light)
+      // Small striped shoulders and a white bib under the chin.
+      oval(96,123,38,43,ink)
+      oval(96,124,36,43,shadow)
+      oval(96,124,34,40,fur)
+      patch([[0,88],[19,94],[16,102],[20,100],[15,109],[16,107],[13,127],[0,127]],light)
+      patch([[30,101],[33,108],[23,105],[20,102]],stripe)
+      patch([[33,112],[35,118],[22,115],[20,112]],stripe)
+      patch([[32,119],[34,126],[24,125],[22,122]],stripe)
+      stroke(16,115,17,125,shadow)
+      // Tall pink ears with a rounded tip and a pale rim.
+      patch([[9,25],[33,5],[39,3],[44,5],[47,11],[47,22],[41,53],[30,59]],ink)
+      patch([[11,27],[34,7],[39,5],[43,7],[45,12],[45,22],[39,51],[30,55]],light)
+      patch([[13,26],[35,9],[40,8],[43,13],[43,22],[38,50]],fur)
+      patch([[18,29],[36,12],[39,12],[41,17],[38,42],[32,45]],'#a35852')
+      patch([[20,29],[35,16],[38,15],[39,24],[36,40]],'#e48d82')
+      patch([[25,29],[37,19],[36,37]],'#f5b5a0')
+      patch([[25,37],[30,27],[32,32],[38,26],[36,35],[39,34],[36,47]],cream)
+      // A softly tapered face, with three caramel stripes at the crown.
+      oval(96,56,41,38,ink)
+      oval(96,56,39,36,cream)
+      oval(96,55,38,35,fur)
+      patch([[0,20],[5,20],[3,31],[0,37]],stripe)
+      patch([[9,21],[17,24],[12,29],[8,34]],stripe)
+      patch([[22,27],[27,31],[18,36]],shadow)
+      patch([[33,43],[36,43],[38,50],[35,49],[30,46]],shadow)
+      patch([[32,64],[37,60],[37,65],[31,68]],stripe)
+      patch([[27,72],[36,68],[34,73],[28,75]],stripe)
+      patch([[0,37],[5,44],[8,54],[17,67],[30,76],[23,84],[11,91],[0,92]],cream)
+      patch([[0,45],[3,50],[6,64],[11,70],[18,74],[21,80],[13,88],[0,92]],light)
+      patch([[6,51],[11,44],[21,41],[29,44],[32,48],[22,47],[12,51]],cream)
+      // The dark eyes open wider and stop following the pointer on the last heart.
       for(const d of [-1,1]){
-        const x=96+d*21
-        const y=62
-        const radius=angry?18:15+Math.floor(stage/3)+(3-hearts)
+        const x=96+d*18, y=59
+        const r=angry?15:11+Math.floor(stage/3)+(3-hearts)
         if(blink){
-          oval(x,y,17,2,ink)
+          oval(x,y,11,1,ink)
           continue
         }
-        oval(x,y, radius+3,radius+2,shadow)
-        oval(x,y+1,radius+2,radius+1,ink)
-        oval(x,y+1,radius,radius-1,angry?'#ff827b':'#9d8545')
-        oval(x,y+2,radius-1,radius-2,angry?'#ffe2c8':hearts===1?'#fff4d8':'#f3d773')
-        oval(x,y+4,radius-3,radius-4,angry?'#ff6e50':hearts===1?'#e7d9c5':'#c4c064')
-        const px=x+(angry||hearts===1?0:look),py=y+1
-        const pupil=angry?5:10-Math.floor(stage/2)-(3-hearts)*2
-        oval(px,py,pupil+2,pupil+2,angry?'#b11f37':'#736442')
-        oval(px,py,pupil+1,pupil+1,'#28222d')
-        oval(px,py,pupil,pupil,'#090812')
+        oval(x,y,r+2,r+1,cream)
+        oval(x,y,r+1,r,'#623a34')
+        oval(x,y+1,r,r-1,angry?'#ff8069':hearts===1?'#ffefd7':'#ad734d')
+        const px=x+(angry||hearts===1?0:look),py=y
+        const pupil=angry?4:hearts===1?5:r-2-Math.floor(stage/2)-(3-hearts)*2
+        oval(px,py,pupil+1,pupil+1,angry?'#aa1432':'#321d1c')
+        oval(px,py,pupil,pupil,'#130e14')
         if(!angry && hearts>1){
-          oval(px-4,py-5,2,2,'#fff9e5')
-          box(px+4,py+4,2,2,'#fff3cb')
+          oval(px-4,py-4,2,2,'#fffaf0')
+          box(px+3,py+4,2,2,'#fff2d1')
         }
       }
-      patch([[0,78],[5,78],[5,81],[0,85]],'#642e41')
-      patch([[0,79],[4,79],[0,83]],'#eb8d8b')
-      box(96,84,1,4,stripe)
+      patch([[0,70],[4,70],[4,72],[0,75]],'#643c38')
+      patch([[0,70],[3,70],[0,73]],'#c98177')
+      box(96,74,1,4,dark)
       const speaking=t<talkUntil && Math.sin(t*18)>.15
-      if(speaking) oval(96,90,4,3,stripe)
-      stroke(0,87,4,89,stripe)
-      stroke(4,89,8,87,stripe)
+      if(speaking) oval(96,80,3,2,dark)
+      stroke(0,77,3,79,dark)
+      stroke(3,79,7,77,dark)
       for(let i=0;i<3;i++){
-        mirror(12+i*3,85+i%2*3,2,1,blush)
-        stroke(21,85+3*i,58-i*2,79+i*9,'#ffe8cbbb')
+        mirror(10+i*2,74+i%2*3,1,1,shadow)
+        stroke(17,74+3*i,46-i*3,71+i*8,'#fff6dfaa')
       }
     }
     function draw(){

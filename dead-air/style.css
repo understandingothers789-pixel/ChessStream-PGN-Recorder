@@ -81,7 +81,7 @@ aside{display:flex;flex-direction:column;gap:23px}
 #warning{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);z-index:1;color:#dedaff;text-shadow:0 0 4px #5961ff,1px 2px #0a0910;font-size:clamp(14px,2vw,24px);white-space:nowrap}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.12)}}
 .live,.camera{position:absolute;z-index:1;font-size:18px;letter-spacing:1px;line-height:1}
-.live{left:6%;top:8%;display:flex;gap:6px;align-items:center;color:#fff6da;background:#b6203c;padding:2px 6px}
+.live{left:4%;top:8%;display:flex;gap:6px;align-items:center;color:#fff6da;background:#b6203c;padding:2px 6px}
 .live span{width:7px;height:7px;background:#ffefd7;animation:pulse 2s steps(2) infinite}
 @keyframes pulse{50%{opacity:.32}}
 .camera{right:6%;bottom:7%;color:#dcbebeaa;font-size:15px}
@@ -171,7 +171,7 @@ dialog h2{font:44px/.96 Jersey;margin:12px 0}
   aside{display:contents}.monitor{order:-2;display:grid;grid-template-columns:38% 1fr}
   .case{padding:6px 5px 0;border-bottom:0;display:flex;flex-direction:column;justify-content:center}
   .dialogue,.mission{padding:11px 13px}.dial{height:17px}
-  .screen{border-width:3px}.live{font-size:10px;gap:2px;padding:1px 2px}.live span{width:4px;height:4px}
+  .screen{border-width:3px}.live{left:4%;font-size:10px;letter-spacing:0;gap:2px;padding:1px 2px}.live span{width:4px;height:4px}
   .camera{font-size:10px}.name{font-size:20px}#words{font-size:clamp(18px,4.8vw,24px);margin-top:5px}
   #reply{font-size:17px;padding-top:6px;gap:5px}#reply:before{font-size:10px}
   .mission{order:-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
