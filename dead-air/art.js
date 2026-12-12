@@ -252,13 +252,105 @@ const Art = (() => {
     let look=0,stage=0,angryUntil=0,talkUntil=0
     document.addEventListener('pointermove',e=>{look=e.clientX<innerWidth*.58?-2:1})
     const wave=canvas('wave').getContext('2d')
+    // Draw one side of the kitten in whole pixels, then reflect it across the muzzle.
+    function kitten(t, angry, blink) {
+      const fur='#9d857e', shadow='#594555', stripe='#392a3b'
+      const cream='#f9dfbd', light='#fff2d7', blush='#cc927f'
+      const mid='#dfb69a'
+      const rng=rand(237)
+      function mirror(x,y,w,h,color){
+        box(96+x,y,w,h,color)
+        box(97-x-w,y,w,h,color)
+      }
+      function stroke(x,y,x1,y1,color){
+        for(const d of [-1,1]) line(96+d*x,y,96+d*x1,y1,color)
+      }
+      function patch(points,color){
+        const rows=points.map(p=>p[1])
+        for(let y=Math.min(...rows);y<Math.max(...rows);y++){
+          const edges=[]
+          points.forEach(([x1,y1],i)=>{
+            const [x2,y2]=points[(i+1)%points.length]
+            if(y>=Math.min(y1,y2)&&y<Math.max(y1,y2))
+              edges.push(Math.round(x1+(x2-x1)*(y-y1)/(y2-y1)))
+          })
+          edges.sort((a,b)=>a-b)
+          for(let i=0;i<edges.length;i+=2)
+            mirror(edges[i],y,edges[i+1]-edges[i]+1,1,color)
+        }
+      }
+
+      oval(96,133,46,41,ink)
+      oval(96,135,44,41,shadow)
+      oval(96,139,36,42,mid)
+      patch([[0,102],[28,104],[22,118],[23,114],[17,125],[18,120],[11,130],[0,130]],cream)
+      patch([[0,106],[20,111],[11,121],[12,117],[5,124],[5,119],[0,128]],light)
+      // Pink ears, tufts and rim lighting.
+      patch([[10,32],[40,6],[47,4],[51,8],[51,25],[46,58]],ink)
+      patch([[11,34],[41,8],[47,7],[49,13],[46,51]],fur)
+      patch([[15,33],[43,9],[46,8],[42,13],[25,32]],mid)
+      patch([[24,31],[44,13],[46,19],[42,48]],'#903f55')
+      patch([[28,30],[43,16],[41,41]],'#ee927f')
+      patch([[35,31],[44,24],[39,34],[44,32],[41,45],[30,38]],cream)
+      oval(96,65,52,44,ink)
+      oval(96,66,50,43,fur)
+      patch([[40,51],[51,56],[48,57],[55,68],[50,67],[56,78],[50,77],[51,83],[36,97]],ink)
+      patch([[38,51],[48,56],[53,65],[48,64],[54,75],[47,72],[49,80],[37,92]],fur)
+      patch([[31,69],[51,76],[46,76],[48,82],[38,94],[39,90],[27,103],[16,106]],mid)
+      patch([[0,23],[8,23],[3,35],[0,42]],stripe)
+      patch([[10,24],[17,26],[11,35],[9,42],[8,33]],shadow)
+      patch([[23,29],[29,32],[16,39]],stripe)
+      patch([[39,43],[43,47],[31,47]],stripe)
+      patch([[38,70],[51,65],[49,70],[45,72]],stripe)
+      patch([[36,78],[47,75],[47,79],[44,81]],shadow)
+      for(let i=0;i<38;i++){
+        const x=Math.floor(rng()*37)
+        const y=Math.round(27+x*x*.01+rng()*12)
+        stroke(x,y,x+1,y-2,rng()<.5?'#cfa78f':'#79616a')
+      }
+      // White blaze, cheeks and chin.
+      patch([[0,41],[5,55],[9,68],[20,79],[39,81],[45,85],[36,89],[40,89],[26,101],[17,105],[0,109]],cream)
+      patch([[0,48],[4,62],[10,79],[23,80],[34,87],[28,91],[30,93],[16,103],[0,106]],light)
+      for(const d of [-1,1]){
+        const x=96+d*23
+        const y=62
+        const radius=angry?20:17+Math.floor(stage/3)
+        if(blink){
+          oval(x,y,17,2,ink)
+          continue
+        }
+        oval(x,y, radius+3,radius+3,shadow)
+        oval(x,y+1,radius+2,radius+2,ink)
+        oval(x,y+1,radius,radius,angry?'#ff827b':'#c2aba1')
+        oval(x,y+2,radius-1,radius-1,angry?'#ffe2c8':'#fff5da')
+        const px=x+(angry?0:look),py=y+1
+        const pupil=angry?6:11-Math.floor(stage/2)
+        oval(px,py,pupil+2,pupil+2,angry?'#b11f37':'#817b65')
+        oval(px,py,pupil+1,pupil+1,'#28222d')
+        oval(px,py,pupil,pupil,'#090812')
+        if(!angry){
+          oval(px-4,py-5,2,2,'#fff9e5')
+          box(px+4,py+4,2,2,'#fff3cb')
+        }
+      }
+      patch([[0,78],[5,78],[5,81],[0,85]],'#642e41')
+      patch([[0,79],[4,79],[0,83]],'#eb8d8b')
+      box(96,84,1,4,stripe)
+      const speaking=t<talkUntil && Math.sin(t*18)>.15
+      if(speaking) oval(96,90,4,3,stripe)
+      stroke(0,87,4,89,stripe)
+      stroke(4,89,8,87,stripe)
+      for(let i=0;i<3;i++){
+        mirror(12+i*3,85+i%2*3,2,1,blush)
+        stroke(21,85+3*i,58-i*2,79+i*9,'#ffe8cbbb')
+      }
+    }
     function draw(){
       ctx.putImageData(bg,0,0)
       const t=performance.now()/1000
       const angry=t<angryUntil
       const blink=t%5.7>5.53 && !angry
       const y=Math.round(Math.sin(t*1.6)*1.3)
-      const rnd=rand(77)
       for(let d of [-1,1]){
         for(let j=0;j<2;j++){
           const x=96+d*(69+j*9), bottom=111+j*4, top=79+j*12
@@ -274,71 +366,7 @@ const Art = (() => {
       ctx.save()
       ctx.translate(0,y)
       glow(96,66,96,angry?'#ff051a':'#ff314564')
-      oval(96,127,52,35,ink)
-      for(let d of [-1,1]){
-        // Ragged ear silhouettes with a narrow strip of rim light.
-        for(let i=0;i<53;i++){
-          let edge=96+d*(52-Math.floor(i*.105))
-          let span=Math.round(i*.94)+2
-          box(d===1?edge-span:edge,9+i,span,1,ink)
-          box(edge,9+i,1,1,'#fb6451')
-          if(i>10&&i<44){
-            let n=Math.round((i-10)*.56)
-            const u=edge-d*5
-            box(d===1?u-n:u,9+i,n,1,'#652338')
-            if(i%4===0) line(u,9+i,u-d*9,12+i,ink,2)
-          }
-        }
-        for(let i=0;i<48;i++){
-          let a=rnd()*Math.PI*.92
-          let x=96+d*50*Math.sin(a), v=69-38*Math.cos(a)
-          line(x-d*4,v+3,x+d*(3+rnd()*6),v+Math.sin(a-1.2)*8-1,ink,3)
-        }
-      }
-      oval(96,70,54,40,ink)
-      for(let i=0;i<29;i++){
-        let x=80+rnd()*32
-        line(x,34,x-3,29-rnd()*4,ink,2)
-      }
-      for(const d of [-1,1]){
-        for(let i=0;i<19;i++){
-          let x=96+d*(34+rnd()*11), v=41+rnd()*48
-          line(x,v,x+d*(2+rnd()*4),v+rnd()*3-2,'#211021')
-        }
-        for(let i=0;i<3;i++){
-          line(96+d*24,79+i*2,96+d*(57+i*3),74+i*7,'#975166')
-        }
-        let x=96+d*22
-        glow(x,61,angry?39:24,angry?'#ff0022':'#b00c2d99')
-        for(let i=-13;i<=13;i++){
-          let dy=Math.round(Math.sqrt(1-(i/13)**2)*(blink?0:angry?12:9))
-          let cy=61-Math.round(i*.31)
-          box(x+d*i,cy-dy,1,2*dy+1,'#f22139')
-          if(dy>3)box(x+d*i,cy-dy+2,1,dy+2,'#ff5b47')
-        }
-        if(!blink){
-          oval(x+look,61,angry?1:3,8,ink)
-          box(x-4,56,3,3,'#fff1d2')
-          box(x-6,59,1,1,'#ffb291')
-        }
-      }
-      line(93,72,99,72,'#a04b5e')
-      line(94,73,98,73,'#a04b5e')
-      box(96,74,1,1,'#a04b5e')
-      const spread=23+stage*2+(angry?8:0)
-      const jaw=t<talkUntil?Math.sin(t*19)*1.5:0
-      for(let x=-spread;x<=spread;x++) {
-        const rel=x/spread, arc=1-rel**2
-        const upper=77+Math.round(6*arc)-Math.round(Math.abs(Math.cos(x/7))*2)
-        const lower=77+Math.round((13+jaw+stage*1.4)*arc)
-        box(96+x,upper,1,lower-upper+1,'#6c112d')
-        const tooth=1+Math.round(arc*(1+(x+60)%5))
-        box(96+x,upper,1,tooth,'#ffdeb5')
-        if(lower-upper>5)box(96+x,lower-(x+63)%4,1,1+(x+63)%4,'#e4ac9a')
-      }
-      for(let d of [-1,1]){
-        for(let i=0;i<6;i++)box(96+d*(spread-6)-3+i,78,1,11-3*Math.abs(i-3),'#ffe4c2')
-      }
+      kitten(t,angry,blink)
       ctx.restore()
       for(let i=0;i<(angry?2200:560);i++)box(Math.random()*192,Math.random()*126,1,1,'#e68a9928')
       if(angry || t%11.3<.1) {

@@ -133,7 +133,21 @@ for (let row=0;row<8;row++){
   }
 }
 const typeNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
+let interruption
+function restoreFeed(){
+  clearTimeout(interruption)
+  $('visitor').hidden=true
+  $('warning').textContent=''
+  $('cat').removeAttribute('aria-hidden')
+}
+function interruptFeed(){
+  $('cat').setAttribute('aria-hidden','true')
+  $('visitor').hidden=false
+  $('warning').textContent='[get out]'
+  interruption=setTimeout(restoreFeed,2500)
+}
 function say(text, angry=false){
+  restoreFeed()
   $('words').textContent=text
   Art.react(free?2:saved.night,angry)
 }
@@ -146,6 +160,7 @@ $('reply').onclick=()=>{
   if(listening){
     tone(180,52,.9,.05,0,'triangle')
     say(interviews[free?5:saved.night][1],!free && saved.night>=2)
+    if(!free && (saved.night===0 || saved.night===3)) interruptFeed()
   }else say(free?'Your move.':nights[saved.night].intro)
   replyLabel()
 }
@@ -268,16 +283,11 @@ function scare(){
   document.body.classList.add('hit')
   tone(104,28,.8,.095,0,'sawtooth');tone(90,36,1,.08,.03,'triangle')
   if(lives===0){
-    const ghost=$('cat').cloneNode(false)
+    const ghost=$('visitor').cloneNode(false)
+    ghost.hidden=false
     ghost.removeAttribute('id')
     $('interference').append(ghost)
-    const until=performance.now()+850
-    function surge(){
-      if(performance.now()>=until){ghost.remove();return}
-      ghost.getContext('2d').drawImage($('cat'),Math.floor(Math.random()*4)-2,0)
-      requestAnimationFrame(surge)
-    }
-    surge()
+    setTimeout(()=>ghost.remove(),850)
   }
 }
 function ending(){
@@ -310,6 +320,7 @@ function play(move){
   if(!free&&!paths.length){
     lives--;scare()
     say(['That was your last heartbeat.','I can hear your heart racing.','Wrong move. I’ll take a heartbeat.'][lives],true)
+    if(!lives) interruptFeed()
     pending=setTimeout(()=>{
       pending=null;chess.undo();last=[];update()
       if(!lives)modal('SIGNAL LOST','Morrow found you','The broadcast goes dark. A familiar voice whispers, “Again.”',[['Retry night',()=>start()],['Free play',()=>start(true)]])

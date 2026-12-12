@@ -8,6 +8,9 @@ ROOT = Path(__file__).resolve().parent
 
 def build():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
+    portrait = "assets/interruption.webp"
+    image = b64encode((ROOT / portrait).read_bytes()).decode("ascii")
+    html = html.replace(portrait, "data:image/webp;base64," + image)
     styles = (ROOT / "style.css").read_text(encoding="utf-8")
     for font in ("jersey10", "vt323"):
         filename = f"assets/{font}.ttf"

@@ -19,7 +19,8 @@ button. The reduced motion preference suppresses the full-screen scare.
 ## Credits
 
 Dead Air uses the repository's GPL-3.0-or-later license. The original pixel
-art and sound are drawn and synthesized in the browser.
+art and sound are drawn and synthesized in the browser. The monochrome
+interruption portrait is a generated adaptation of a supplied thumbnail.
 
 - [chess.js 1.4.0](https://github.com/jhlywa/chess.js/tree/v1.4.0) supplies
   legal chess moves. Its ESM distribution is bundled as a browser script using

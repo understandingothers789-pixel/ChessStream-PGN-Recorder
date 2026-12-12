@@ -76,6 +76,10 @@ aside{display:flex;flex-direction:column;gap:23px}
 .screen{position:relative;border:6px solid #100b15;box-shadow:0 0 0 2px #251829,0 3px 0 2px #77576b;overflow:hidden;border-radius:9%/10%}
 .screen:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 33px 9px #02000ce3;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 3px)}
 #cat{display:block;width:100%}
+#visitor{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:auto;animation:drift 2.5s steps(20) forwards}
+#visitor:not([hidden]) ~ .camera{display:none}
+#warning{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);z-index:1;color:#dedaff;text-shadow:0 0 4px #5961ff,1px 2px #0a0910;font-size:clamp(14px,2vw,24px);white-space:nowrap}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.12)}}
 .live,.camera{position:absolute;z-index:1;font-size:18px;letter-spacing:1px;line-height:1}
 .live{left:6%;top:8%;display:flex;gap:6px;align-items:center;color:#fff6da;background:#b6203c;padding:2px 6px}
 .live span{width:7px;height:7px;background:#ffefd7;animation:pulse 2s steps(2) infinite}
@@ -106,7 +110,7 @@ aside{display:flex;flex-direction:column;gap:23px}
 #log{color:#d3b5ae;line-height:1.1;margin-top:14px;min-height:1em}
 #interference{position:fixed;pointer-events:none;inset:0;z-index:3}
 .hit #interference{animation:damage .55s steps(4) both}
-#interference canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:surge .85s steps(6) both}
+#interference img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:auto;animation:surge .85s steps(6) both}
 @keyframes surge{
   0%{opacity:0;transform:scale(1)}
   22%{opacity:.95;transform:scale(1.3)}
