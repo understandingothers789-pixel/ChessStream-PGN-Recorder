@@ -18,16 +18,21 @@ or **Next tape** to continue. The menu also offers free play against a casual
 computer opponent. The game saves unlocks per tape, your current night and
 audio settings in browser storage where available.
 
-During puzzles, selecting the wrong piece and hovering over an opponent’s
-piece triggers TV snow and a hiss. The monitor stays clearer than the board
-so you can see Mittens staring back. Her expression changes with each lost
-heart. Move away to restore the usual feed without losing a heart. If you
-make that capture, the host fires eye lasers at the square before the
-scare and rewind. Free play has no puzzle warnings.
+During puzzles, hover a selected piece over the wrong enemy piece and the
+TV fills with snow and hisses. Even the right piece can have the wrong
+target. Move away to end the warning without losing a heart. Play the wrong
+capture and the host fires eye lasers at the square before the scare and
+rewind. The monitor stays clearer than the board so you can see Mittens
+staring back. Her expression changes with each lost heart.
 
-The music box starts on your first click, tap or keypress. Its pitch drops
-with each tape and the echo drifts out of tune as you lose hearts. Select
-**Mute music** in the game menu to keep just the sound effects.
+Static can also appear by itself for a second, even over a correct move.
+Each second of active play has a 1%, 2%, 4%, 8% or 16% chance of static on
+Nights 1 through 5 respectively. Consecutive bursts can run together.
+Free play has neither puzzle warnings nor random static.
+
+A music box and sustained strings start on your first click, tap or keypress.
+The pitch drops with each tape and the echo drifts out of tune as you lose
+hearts. Select **Mute music** in the game menu to keep just the sound effects.
 
 The game includes sudden audio and visual scares. The speaker button mutes
 all audio. Reduced motion turns the snow and lasers into still images and

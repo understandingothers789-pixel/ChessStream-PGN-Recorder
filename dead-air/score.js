@@ -17,13 +17,39 @@ function startScore(audio,readState){
     [34, 74, 0, 0, 69, 0,65],
     [33, 64, 0, 0,  0, 0,73]
   ]
+  const eighth=.48,barDuration=6*eighth
   const mix=audio.createGain()
   mix.gain.value=0
   mix.connect(audio.destination)
 
-  function voice(hz,time,attack,length,peak,type='sine'){
+  // A soft bow tone above the original triangle bass. The quiet upper
+  // harmonics keep the string line audible on small speakers.
+  const bow=audio.createPeriodicWave(new Float32Array(9),
+    new Float32Array([0,1,.56,.34,.19,.11,.08,.04,.02]))
+  function string(hz,time,peak,type){
     const osc=audio.createOscillator(),env=audio.createGain()
-    osc.type=type
+    osc.frequency.value=hz
+    const end=time+barDuration+.75
+    if(type==='bow'){
+      osc.setPeriodicWave(bow)
+      const vibrato=audio.createOscillator(),depth=audio.createGain()
+      vibrato.frequency.value=4.6
+      depth.gain.value=7 // cents
+      vibrato.connect(depth).connect(osc.detune)
+      vibrato.start(time)
+      vibrato.stop(end)
+    }else osc.type=type
+    // Crossfade the next bow stroke before releasing the previous note.
+    env.gain.setValueAtTime(0,time)
+    env.gain.linearRampToValueAtTime(peak,time+.75)
+    env.gain.linearRampToValueAtTime(peak*.85,time+barDuration)
+    env.gain.linearRampToValueAtTime(0,end)
+    osc.connect(env).connect(mix)
+    osc.start(time)
+    osc.stop(end)
+  }
+  function voice(hz,time,attack,length,peak){
+    const osc=audio.createOscillator(),env=audio.createGain()
     osc.frequency.value=hz
     env.gain.setValueAtTime(0,time)
     env.gain.linearRampToValueAtTime(peak,time+attack)
@@ -37,7 +63,7 @@ function startScore(audio,readState){
     if(audio.state!=='running')return
     const now=audio.currentTime
     const {playing,interrupted,hearts,tape}=readState()
-    const target=playing?(interrupted ? .14 : 1):0
+    const target=playing?(interrupted ? .3 : 1):0
     if(level!==target){
       mix.gain.setTargetAtTime(target,now,target<level ? .035 : .22)
       level=target
@@ -51,8 +77,9 @@ function startScore(audio,readState){
       const hz=pitch=>440*2**((pitch-69-tape)/12)
       if(beat===0){
         const bass=hz(bar[0])
-        voice(bass,next,1.15,6,.025,'triangle')
-        voice(bass*2.005,next,.85,5,.013)
+        string(bass,next,.019,'triangle')
+        string(bass*2.005,next,.012,'sine')
+        string(bass*4,next,.014,'bow')
       }
       const note=bar[beat+1]
       if(note){
@@ -63,7 +90,7 @@ function startScore(audio,readState){
         voice(key*(1-(3-hearts)*.009),next+.37,.018,2.1,.005)
       }
       step++
-      next+=.48
+      next+=eighth
     }
   }
   schedule()

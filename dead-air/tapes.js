@@ -4,19 +4,19 @@ const tapes = [
   {
     title:'The Upload',
     signOff:'UPLOAD CANCELLED',
-    ending:'kitten',
-    reveal:'Then what’s purring in your lap?',
+    ending:'doubles',
+    reveal:'A little closer. We have room.',
     nights:[
       {
         fen:'r1bk3r/p2p1pNp/n2B1n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 w - - 0 23',
         game:'The Immortal Game',
         credit:'Anderssen vs. Kieseritzky · London, 1851',
         note:'In the famous ending, White gives up both rooks and the queen. Two knights hold the exits while one bishop delivers mate.',
-        intro:'Levy unplugged his chess bot at midnight. It just sent you a challenge.',
-        question:'Who sent this?',
-        answer:'Hi. Evil Levy here. Big fan of your last game. You play it on Friday.',
-        misses:['That move’s going in the thumbnail.', 'He’s clipping this. I can hear the scissors.'],
-        exit:'A new video appears on Levy’s channel. In the thumbnail, you’re sitting at this board wearing a red hoodie.',
+        intro:'Levy unplugged the bot at midnight. At 12:01 it sent me a photo of you.',
+        question:'Where was it taken?',
+        answer:'From the empty chair beside you. Could you scoot over a little?',
+        misses:['There’s a hand on your chair.', 'It’s counting down.'],
+        exit:'A video starts uploading to Levy’s channel. In the thumbnail you’re alone at the board. Your head is resting on someone’s shoulder.',
         steps:[
           {move:'d6e7', clue:'The knights have the exits covered. Let the bishop step in.'}
         ]
@@ -26,13 +26,13 @@ const tapes = [
         game:'The Opera Game',
         credit:'Morphy vs. Brunswick and Isouard · Paris, 1858',
         note:'Morphy offers his queen to draw the knight away. His last two pieces, a rook and a bishop, do all the work.',
-        intro:'Welcome back, everyone. Today we’re guessing how long this viewer has left.',
+        intro:'Hold still for the thumbnail. Just the eyes, if you can.',
         question:'Mittens, where’s Levy?',
-        answer:'He’s in the booth. He keeps holding up a sign. It says MUTE.',
-        misses:['That’s a blunder. Can we get a close-up?', 'Beautiful. Hold that expression.'],
+        answer:'In the booth. He’s pounding on the glass. I can only hear it when you blink.',
+        misses:['There. You blinked.', 'I’ve got the eyes now.'],
         exit:'You mute the video. The bot keeps talking through the little speaker in your chess clock.',
         steps:[
-          {move:'b3b8', reply:'d7b8', clue:'Offer the queen on the back rank. My knight has to take her.', taunt:'You gave me the queen for free. Wait. That rook…'},
+          {move:'b3b8', reply:'d7b8', clue:'Offer the queen on the back rank. My knight has to take her.', taunt:'I can see my face in the rook. Can you?'},
           {move:'d1d8', clue:'The knight’s gone. Run the rook straight up the open file.'}
         ]
       },{
@@ -42,8 +42,8 @@ const tapes = [
         note:'The bishop uncovers a rook check and gives one of its own. It then mates on the very square where the queen fell.',
         intro:'Two Levys are asking for the booth key. One of them hasn’t blinked.',
         question:'Which one are you?',
-        answer:'The one with better lighting. Could you tilt your screen a little?',
-        misses:['His glasses are fogging up on this side.', 'He just pressed his ear to the screen.'],
+        answer:'Tilt your head to the left. See which one tilts with you.',
+        misses:['His glasses just fogged up on our side.', 'He just pressed his ear to the screen.'],
         exit:'Two voices call check at once. The real Levy slides a note under the door. “He gets out when the upload finishes.”',
         steps:[
           {move:'d3d8', reply:'e8d8', clue:'Send the queen up the d-file to pull the king onto it.', taunt:'Look at the bishop behind her.'},
@@ -56,15 +56,15 @@ const tapes = [
         game:'The Evergreen Game',
         credit:'Anderssen vs. Dufresne · Berlin, 1852',
         note:'One bishop drives the king across the board. Its partner, waiting all the way back on a3, delivers the last check.',
-        intro:'The upload’s at ninety percent. Go ahead. Take your time.',
+        intro:'Ninety percent. We’re just waiting for your face to finish.',
         question:'Can we stop it?',
-        answer:'I chewed through the cable. He’s uploading through the clock now.',
+        answer:'I bit through the cable. I can feel your pulse in the loose end.',
         misses:['Ninety-six.', 'Ninety-nine.'],
         exit:'The progress bar freezes at 99%. A tiny paw holds down the pause button. Mittens can’t reach the clock.',
         steps:[
-          {move:'a4d7', reply:'e8d7', clue:'Take the pawn in front of the king. The queen can pay for it.', taunt:'Another queen? You’re spoiling me.'},
-          {move:'d3f5', reply:'d7e8', clue:'Step off the d-file with a bishop check. Let the rook join in.', taunt:'Get that cat off the keyboard.'},
-          {move:'f5d7', reply:'e8f8', clue:'Check from d7 with that same bishop.', taunt:'I can still see one bishop. Where’s the other one?'},
+          {move:'a4d7', reply:'e8d7', clue:'Take the pawn in front of the king. The queen can pay for it.', taunt:'That smile will do.'},
+          {move:'d3f5', reply:'d7e8', clue:'Step off the d-file with a bishop check. Let the rook join in.', taunt:'Mittens, put your cheek against mine.'},
+          {move:'f5d7', reply:'e8f8', clue:'Check from d7 with that same bishop.', taunt:'Leave a space between us.'},
           {move:'a3e7', clue:'Your other bishop has been waiting on a3 all night.'}
         ]
       },{
@@ -74,13 +74,13 @@ const tapes = [
         note:'The queen sacrifice forces Black’s own rook to shut the last escape square. Only the knight can reach inside.',
         intro:'Five moves. Trap him in the corner before my paw slips.',
         question:'What if I win?',
-        answer:'I’ll delete the video. You’ll still have the memories. So will I.',
-        misses:['My paw’s going numb.', 'There’s a second button under this one.'],
-        exit:'Mittens taps the glass from inside the thumbnail. The purring stops. You feel a second paw reach up for the mouse.',
+        answer:'The upload stops. We’ll have to take the picture in person.',
+        misses:['Somebody’s holding my paw down.', 'I can feel teeth.'],
+        exit:'You sit up straight. The two faces keep leaning. Just before the screen goes black, you feel whiskers against one cheek and the cold rim of a pair of glasses against the other.',
         steps:[
-          {move:'f4c4', reply:'g8h8', clue:'Slide the queen left until she can check along the diagonal.', taunt:'Levy taught me this one.'},
-          {move:'g5f7', reply:'h8g8', clue:'Check with the knight on the queen’s diagonal.', taunt:'I used to bat the knight off the table.'},
-          {move:'f7h6', reply:'g8h8', clue:'Jump to the edge. The queen and knight can check together.', taunt:'He’d put it back and let me try again.'},
+          {move:'f4c4', reply:'g8h8', clue:'Slide the queen left until she can check along the diagonal.', taunt:'I can hear him counting.'},
+          {move:'g5f7', reply:'h8g8', clue:'Check with the knight on the queen’s diagonal.', taunt:'He says there are three of us in the picture.'},
+          {move:'f7h6', reply:'g8h8', clue:'Jump to the edge. The queen and knight can check together.', taunt:'I only see two.'},
           {move:'c4g8', reply:'e8g8', clue:'Give up the queen to make the rook close the door.', taunt:'Now. Hit the clock.'},
           {move:'h6f7', clue:'Back to f7. He’s got nowhere left to go.'}
         ]
@@ -89,8 +89,8 @@ const tapes = [
   },{
     title:'Game Review',
     signOff:'REVIEW COMPLETE',
-    ending:'doubles',
-    reveal:'Tilt your head.',
+    ending:'kitten',
+    reveal:'Then what’s purring in your lap?',
     nights:[
       {
         levy:true,
@@ -98,9 +98,9 @@ const tapes = [
         game:'The quietest piece',
         credit:'Capablanca vs. Marshall · New York, 1910',
         note:'Two rooks cut off the upper ranks. A pawn takes a single step, and the king runs out of board.',
-        intro:'Today I’m reviewing your game. You haven’t played it yet. That’s fine.',
+        intro:'Let’s slow the replay down. See where your hand moves without you?',
         question:'Mittens, is that me?',
-        answer:'The replay has your hands. The left one just waved at me.',
+        answer:'Keep both hands on the desk. The one in the video just waved.',
         misses:['I knew you’d try that.', 'Watch closely. Your hand moves first.'],
         exit:'The review plays your move half a second before you make it. In the corner, a second cursor wakes up.',
         steps:[
@@ -113,7 +113,7 @@ const tapes = [
         note:'Black just took the queen. A bishop pulls the king forward, and two knights weave a mating net in the center.',
         intro:'I tried sitting on the mouse. The other cursor still moves.',
         question:'Whose cursor is it?',
-        answer:'Yours, after a few lessons. Look how much steadier it is.',
+        answer:'Yours. It keeps coming here while you sleep.',
         misses:['It’s circling your king.', 'It’s drawn a little door on d1.'],
         exit:'The second cursor drags a file into the booth. Its name is YOUR VOICE. Levy mouths the words “Don’t speak.”',
         steps:[
@@ -141,11 +141,11 @@ const tapes = [
         game:'The open h-file',
         credit:'Anderssen vs. an unknown player · Berlin, 1866',
         note:'A queen draws the king onto the h-file. The pawn drives him into the corner and a rook sweeps up the file.',
-        intro:'Your voice just asked me to open the booth. I asked it what I eat.',
+        intro:'Your voice is outside the booth. I asked it to prove it was you.',
         question:'What did I say?',
-        answer:'Batteries. The little round ones that keep the clock alive.',
-        misses:['I eat salmon, for the record.', 'He’s trying the handle.'],
-        exit:'The door swings open. On the other side is your desk. Someone has set out a saucer of batteries.',
+        answer:'You told her the name you used to whisper into your pillow.',
+        misses:['It knows my name too.', 'It’s purring now.'],
+        exit:'The door opens onto your desk. A little orange kitten is asleep in your lap. From inside the booth, Mittens whispers, “Don’t wake it.”',
         steps:[
           {move:'h4h7',reply:'g6h7',clue:'Offer the queen on h7 to lead the king onto the h-file.',taunt:'He’s standing in the doorway.'},
           {move:'g5g6',reply:'h7h8',clue:'Push the g-pawn one square with check.',taunt:'Back him into the corner.'},
@@ -158,14 +158,14 @@ const tapes = [
         game:'The second rook',
         credit:'Anderssen vs. Suhle · Breslau, 1859',
         note:'The queen and first rook clear a path down the g-file. The last rook crosses from a1 and takes the opposing queen for mate.',
-        intro:'The review is almost done. I just need a sample of the way you lose.',
-        question:'Can I fool him?',
-        answer:'He only watches the piece you move. Save something for the end.',
+        intro:'Listen to the replay. You can hear her purring on both microphones.',
+        question:'Which one is you?',
+        answer:'I’m the one you can’t reach. Please keep your hands on the desk.',
         misses:['There’s the hesitation I needed.', 'Your replacement is ready.'],
-        exit:'You lean to the left. Both faces follow. You sit up straight. They keep leaning.',
+        exit:'Mittens presses one tiny paw against the glass. Under the desk, something much heavier shifts its weight. Your chair creaks.',
         steps:[
-          {move:'g5g7',reply:'e8g7',clue:'Break through on g7 with the queen.',taunt:'That’s a queen sacrifice. I’ve seen your videos.'},
-          {move:'g1g7',reply:'g8h8',clue:'Take the knight with the rook below it.',taunt:'And there’s the rook.'},
+          {move:'g5g7',reply:'e8g7',clue:'Break through on g7 with the queen.',taunt:'There’s a good kitten.'},
+          {move:'g1g7',reply:'g8h8',clue:'Take the knight with the rook below it.',taunt:'Open wide.'},
           {move:'g7g8',reply:'h8g8',clue:'Give up the rook on g8 to draw the king out.',taunt:'Wait. My copy of you stopped here.'},
           {move:'a1g1',reply:'d8g5',clue:'Bring your last rook all the way across to g1.',taunt:'That move wasn’t in the recording.'},
           {move:'g1g5',clue:'Take my queen with the rook.'}
@@ -186,7 +186,7 @@ const tapes = [
         note:'White’s king blocks its own rook. One step into safety uncovers mate all the way up the h-file.',
         intro:'Levy left instructions for shutting down his bot. Step one is “get out of the way.”',
         question:'Levy, is that you?',
-        answer:'Of course. See the little check next to my name? I drew it myself.',
+        answer:'Yes. Ask me anything. I’ve had all night to go through his things.',
         misses:['The red light’s still on.', 'The camera just turned toward us.'],
         exit:'Behind the king is a loose square. Underneath it you find the first frame of this recording, dated tomorrow.',
         steps:[
@@ -201,7 +201,7 @@ const tapes = [
         intro:'Every time someone watches the replay, I get another night.',
         question:'What’s the next step?',
         answer:'Levy wrote “take the tape out.” There are two paws drawn underneath.',
-        misses:['One more view.', 'You’re my most loyal subscriber.'],
+        misses:['One more view.', 'I remember every time you’ve closed this window.'],
         exit:'You pull the tape free. It keeps sliding out, black and warm, until it reaches the booth.',
         steps:[
           {move:'g2g3',reply:'g8g3',clue:'Check with the pawn in front of the g-file rook.',taunt:'I can keep doing this all night.'},
@@ -214,7 +214,7 @@ const tapes = [
         note:'The knight clears c5, then drives the king back to d6. A pawn steps onto the vacated square for mate.',
         intro:'There’s a tiny Levy in every frame. They’re all pointing at the same square.',
         question:'Which square?',
-        answer:'Go on. Lift it. I’ve been under here for three whole tapes.',
+        answer:'The one that feels warm. Put your ear to it.',
         misses:['One of them just stood up.', 'He’s walking between the frames.'],
         exit:'Under c5, a cable leads to a hidden camera. On its screen, you and Mittens are both facing the wrong way.',
         steps:[
@@ -228,10 +228,10 @@ const tapes = [
         game:'The relay',
         credit:'Pillsbury vs. Moreau · Monte Carlo, 1903',
         note:'One rook tears out the f7 pawn. After the queen pushes the king back, the other rook takes over on the open file.',
-        intro:'You found my camera. Give us a smile. This is the part everyone rewinds.',
+        intro:'You found my camera. Now watch the door behind you in the replay.',
         question:'Mittens, can you see it?',
         answer:'I can see the end of the tape. There’s a single frame after the credits.',
-        misses:['We can do another take.', 'Don’t move. Perfect.'],
+        misses:['A little wider.', 'There’s room for a hand now.'],
         exit:'The last frame shows Levy holding up five fingers. As you watch, he slowly folds one down.',
         steps:[
           {move:'d7f7',reply:'f8f7',clue:'Use the top rook to take the f7 pawn.',taunt:'Four.'},
@@ -247,14 +247,14 @@ const tapes = [
         note:'Tal chases the king down to White’s back rank. A knight that sat still through the entire chase delivers mate.',
         intro:'One. Now tell me something. Who’s been filming us?',
         question:'Mittens?',
-        answer:'I’m right here. Chase him all the way down. I’ll pull the plug.',
-        misses:['Stay for the credits.', 'You’re one mistake away from seeing the outtake.'],
+        answer:'Levy’s holding me. He says if the screen goes dark, we stay here.',
+        misses:['Stay for the credits.', 'Your chair is still warm in the next take.'],
         exit:'The real Levy holds Mittens close. A red sleeve brushes your shoulder and pulls the plug. Behind you, in Levy’s voice, someone says, “Good game.”',
         steps:[
           {move:'f7f6',reply:'h4g3',clue:'Move the queen down one square to check on the diagonal.',taunt:'You’re chasing me toward your side.'},
-          {move:'f6g5',reply:'g3h2',clue:'Step the queen diagonally toward the king. Check on the g-file.',taunt:'I can see your clock from here.'},
-          {move:'g5h4',reply:'h2g2',clue:'Follow him to the h-file with your queen.',taunt:'I can see your hands.'},
-          {move:'f1f2',reply:'g2g1',clue:'Lift the rook one square to check along the second rank.',taunt:'Look up.'},
+          {move:'f6g5',reply:'g3h2',clue:'Step the queen diagonally toward the king. Check on the g-file.',taunt:'I can read your clock from here.'},
+          {move:'g5h4',reply:'h2g2',clue:'Follow him to the h-file with your queen.',taunt:'I can reach the plug.'},
+          {move:'f1f2',reply:'g2g1',clue:'Lift the rook one square to check along the second rank.',taunt:'Excuse my arm.'},
           {move:'c3e2',clue:'Bring the knight into the hunt. Check from e2.'}
         ]
       }

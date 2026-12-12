@@ -101,7 +101,8 @@ for (let row=0;row<8;row++){
   }
 }
 const typeNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
-let interruption
+let interruption, snowClock
+let randomSnow=false, hoverSnow=false
 function restoreFeed(){
   clearTimeout(interruption)
   $('visitor').hidden=true
@@ -127,7 +128,7 @@ function say(text, angry=false, levy=!free && !!nights[saved.night].levy){
   $('levy').hidden=!levy
   $('speaker').textContent=levy?'EVIL LEVY':'MITTENS'
   document.querySelector('.camera').textContent=levy?'CAM 02':'CAM 01'
-  restoreFeed()
+  if(!randomSnow && !hoverSnow)restoreFeed()
   $('words').textContent=text
   Art.react(free?2:saved.night,angry,lives)
 }
@@ -192,7 +193,7 @@ function update(){
   $('tape').disabled=$('menu').disabled=$('help').disabled=!!pending || finished || !lives
 }
 function clearSelection(){
-  Signal.clear()
+  hover(null)
   moves=[];selected=null;hint=null
   if(beforeQuestion!==null){
     say(beforeQuestion)
@@ -202,6 +203,9 @@ function clearSelection(){
 }
 function start(mode=false,night=saved.night,tape=saved.tape){
   clearTimeout(pending);pending=null;finished=false;free=mode
+  Signal.clear()
+  clearInterval(snowClock)
+  if(!free)snowClock=setInterval(rollSnow,1000)
   document.body.classList.remove('hit','last-life','lost','firing')
   $('interference').replaceChildren()
   $('transmission').hidden=true
@@ -475,12 +479,13 @@ function ending(){
 }
 function play(move){
   const step=free?null:currentStep()
+  Signal.clear()
   clearSelection()
   chess.move(move);last=[move.from,move.to]
   tone(290,85,.12,.08,0,'triangle')
   if(chess.isGameOver() && (free || chess.isCheckmate())){ending();return}
   if(step && step.move!==move.lan){
-    loseHeart(move.captured && wrongPiece(move.from,step) ? squares[move.to] : null)
+    loseHeart(move.captured ? squares[move.to] : null)
   }else{
     pending=setTimeout(()=>{
       const reply=free?suggest():step.reply
@@ -516,17 +521,31 @@ function choose(name){
     update()
   }
 }
-function wrongPiece(from,step){
-  return from!==step.move.slice(0,2)
+// A timed burst and a capture warning can overlap. Only the last one to
+// finish should restore the monitor and stop the hiss.
+function syncSnow(){
+  if(!randomSnow && !hoverSnow){
+    Signal.clear()
+  }else if($('signal').hidden){
+    interruptFeed()
+    Signal.warn(saved.sound?audio:null,()=>{
+      randomSnow=hoverSnow=false
+      restoreFeed()
+    })
+  }
+}
+function rollSnow(){
+  if(free || locked() || document.hidden)return
+  // Nights are zero-based. Each roll covers the next second of play.
+  randomSnow=Math.random()<2**saved.night/100
+  syncSnow()
 }
 function hover(name){
-  if(locked())return
-  if(free || !selected || !name || chess.get(name)?.color!=='b'){
-    Signal.clear()
-  }else if($('signal').hidden && wrongPiece(selected,currentStep())){
-    interruptFeed()
-    Signal.warn(saved.sound?audio:null,restoreFeed)
-  }
+  if(locked() || free)return
+  hoverSnow=!!(selected && name && chess.get(name)?.color==='b' &&
+    !currentStep().move.startsWith(selected+name) &&
+    !moves.some(m=>m.to===name && m.san.endsWith('#')))
+  syncSnow()
 }
 function squareAt(e){
   // Pointer capture keeps events on the board even outside its bounds.
@@ -568,7 +587,7 @@ function stopDrag(e){
   if(!drag || e.pointerId!==drag.id)return
   const {name,wasSelected,img,copy}=drag
   copy?.remove();img.style.visibility='';drag=null
-  Signal.clear()
+  hover(null)
   if(e.type!=='pointerup' || locked())return
   const destination=squareAt(e)
   if(destination && destination!==name) choose(destination)
@@ -577,6 +596,7 @@ function stopDrag(e){
 board.onpointerup=board.onlostpointercapture=board.onpointercancel=stopDrag
 function cancelPick(){
   if(locked())return
+  Signal.clear()
   if(drag){
     const pointerId=drag.id
     stopDrag({pointerId,type:'pointercancel'})
