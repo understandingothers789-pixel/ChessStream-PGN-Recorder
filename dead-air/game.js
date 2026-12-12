@@ -140,16 +140,16 @@ function restoreFeed(){
   $('warning').textContent=''
   $('cat').removeAttribute('aria-hidden')
 }
-function interruptFeed(){
+function interruptFeed(warning='[get out]'){
   $('cat').setAttribute('aria-hidden','true')
   $('visitor').hidden=false
-  $('warning').textContent='[get out]'
+  $('warning').textContent=warning
   interruption=setTimeout(restoreFeed,2500)
 }
 function say(text, angry=false){
   restoreFeed()
   $('words').textContent=text
-  Art.react(free?2:saved.night,angry)
+  Art.react(free?2:saved.night,angry,lives)
 }
 let listening=false
 function replyLabel(){
@@ -196,7 +196,7 @@ function update(){
   const left=Math.ceil(night.lines[0].split(' ').length/2)-Math.floor(hist.length/2)
   $('goal').textContent=free?'Defeat Morrow':finished?'Checkmate':('Mate in '+left+(left===1?' move':' moves'))
   $('progress').innerHTML=free?'':nights.map((_,i)=>'<span class="'+(i<=saved.night?'lit':'')+'"></span>').join('')
-  $('turn').textContent=finished?'Game over':!lives?'Signal lost':pending?'Morrow’s turn':king?'In check':'White to move'
+  $('turn').textContent=finished?'Game over':!lives?'Signal lost':document.body.classList.contains('hit')?'Rewinding…':pending?'Morrow’s turn':king?'In check':'White to move'
   $('log').textContent=hint?'Try '+hint[0]+' → '+hint[1]:hist.length?hist.slice(-6).join('  '):free?'Standard chess · You play White':'You play as White.'
   $('hint').disabled=$('reset').disabled=!!pending || finished || !lives
   $('reply').disabled=!!pending || finished || !lives
@@ -207,6 +207,8 @@ function clearSelection(){
 }
 function start(mode=false,night=saved.night){
   clearTimeout(pending);pending=null;finished=false;free=mode
+  document.body.classList.remove('hit','last-life','lost')
+  $('interference').querySelector('.intruder')?.remove()
   if(!free){saved.night=night;save()}
   lives=3;last=[];clearSelection()
   chess.load(free?ChessLib.DEFAULT_POSITION:nights[night].fen)
@@ -277,18 +279,60 @@ $('hint').onclick=()=>{
   say(free?'I wouldn’t trust me if I were you.':nights[saved.night].clue)
   update()
 }
-function scare(){
-  document.body.classList.remove('hit')
-  void document.body.offsetWidth
-  document.body.classList.add('hit')
-  tone(104,28,.8,.095,0,'sawtooth');tone(90,36,1,.08,.03,'triangle')
-  if(lives===0){
-    const ghost=$('visitor').cloneNode(false)
-    ghost.hidden=false
-    ghost.removeAttribute('id')
-    $('interference').append(ghost)
-    setTimeout(()=>ghost.remove(),850)
+function staticBurst(seconds){
+  if(!saved.sound || !audio)return
+  const noise=audio.createBuffer(1,Math.floor(audio.sampleRate*seconds),audio.sampleRate)
+  const samples=noise.getChannelData(0)
+  for(let i=0;i<samples.length;i++){
+    samples[i]=(Math.random()*2-1)*.12*(1-i/samples.length)**2
   }
+  const source=audio.createBufferSource()
+  source.buffer=noise
+  const filter=audio.createBiquadFilter()
+  filter.type='bandpass'
+  filter.frequency.setValueAtTime(3200,audio.currentTime)
+  filter.frequency.exponentialRampToValueAtTime(220,audio.currentTime+seconds)
+  source.connect(filter).connect(audio.destination)
+  source.start()
+}
+function loseHeart(){
+  lives--
+  document.body.classList.add('hit')
+  document.body.classList.toggle('last-life',lives===1)
+  say(['You left the door open.','You can stop looking at the door. I’m inside.','I heard your heartbeat. Do that again.'][lives],true)
+  interruptFeed(['[too late]','[behind you]','[get out]'][lives])
+  const ghost=$('visitor').cloneNode(false)
+  ghost.removeAttribute('id')
+  ghost.className='intruder'
+  $('interference').append(ghost)
+  staticBurst(.35)
+  tone(104,28,.54,.075,0,'sawtooth')
+  tone(90,36,.58,.07,.03,'triangle')
+  pending=setTimeout(()=>{
+    ghost.remove()
+    document.body.classList.remove('hit')
+    chess.undo()
+    const previous=chess.history({verbose:true}).at(-1)
+    last=previous?[previous.from,previous.to]:[]
+    if(lives){
+      pending=null
+      update()
+      return
+    }
+    // Let the familiar face drop out of the signal before the final reveal.
+    document.body.classList.add('lost')
+    pending=setTimeout(()=>{
+      staticBurst(1)
+      tone(580,48,1.25,.05,0,'sawtooth')
+      tone(605,43,1.1,.05,.04,'triangle')
+      tone(81,25,1.8,.11)
+      pending=setTimeout(()=>{
+        pending=null
+        update()
+        modal('SIGNAL LOST','Morrow found you','The broadcast ends. The purring doesn’t.',[['Retry night',()=>start()],['Free play',()=>start(true)]])
+      },1250)
+    },320)
+  },950)
 }
 function ending(){
   finished=true;update()
@@ -296,7 +340,10 @@ function ending(){
     const win=chess.isCheckmate() && chess.turn()==='b'
     const draw=chess.isDraw()
     say(draw?'We seem to be stuck here.':win?'You let the daylight in.':'Don’t touch that dial.')
-    if(!draw&&!win) scare()
+    if(!draw&&!win){
+      staticBurst(.45)
+      tone(104,28,.8,.075,0,'sawtooth')
+    }
     const reason=chess.isStalemate()?'stalemate':chess.isThreefoldRepetition()?'repetition':chess.isInsufficientMaterial()?'insufficient material':'the fifty-move rule'
     modal('END TRANSMISSION',draw?'Draw':win?'You win':'Morrow wins',
       draw?'Draw by '+reason+'.':'Checkmate on move '+Math.ceil(chess.history().length/2)+'.',
@@ -318,13 +365,7 @@ function play(move){
   tone(290,85,.12,.08,0,'triangle')
   if(chess.isGameOver() && (free || chess.isCheckmate())){ending();return}
   if(!free&&!paths.length){
-    lives--;scare()
-    say(['That was your last heartbeat.','I can hear your heart racing.','Wrong move. I’ll take a heartbeat.'][lives],true)
-    if(!lives) interruptFeed()
-    pending=setTimeout(()=>{
-      pending=null;chess.undo();last=[];update()
-      if(!lives)modal('SIGNAL LOST','Morrow found you','The broadcast goes dark. A familiar voice whispers, “Again.”',[['Retry night',()=>start()],['Free play',()=>start(true)]])
-    },850)
+    loseHeart()
   }else{
     pending=setTimeout(()=>{
       const reply=free?suggest():paths[0][chess.history().length]

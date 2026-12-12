@@ -249,14 +249,18 @@ const Art = (() => {
     }
     box(0,103,192,23,ink)
     const bg=ctx.getImageData(0,0,192,126)
-    let look=0,stage=0,angryUntil=0,talkUntil=0
-    document.addEventListener('pointermove',e=>{look=e.clientX<innerWidth*.58?-2:1})
+    let look=0,stage=0,angryUntil=0,talkUntil=0,hearts=3
+    const still=matchMedia('(prefers-reduced-motion: reduce)')
+    document.addEventListener('pointermove',e=>{
+      const bounds=cat.getBoundingClientRect()
+      look=Math.round(Math.max(-2,Math.min(2,(e.clientX-bounds.left-bounds.width/2)/80)))
+    })
     const wave=canvas('wave').getContext('2d')
     // Draw one side of the kitten in whole pixels, then reflect it across the muzzle.
     function kitten(t, angry, blink) {
-      const fur='#9d857e', shadow='#594555', stripe='#392a3b'
-      const cream='#f9dfbd', light='#fff2d7', blush='#cc927f'
-      const mid='#dfb69a'
+      const fur='#938e94', shadow='#575362', stripe='#302d3a'
+      const cream='#d0cace', light='#f2e8da', blush='#988384'
+      const mid='#b7afb2'
       const rng=rand(237)
       function mirror(x,y,w,h,color){
         box(96+x,y,w,h,color)
@@ -297,38 +301,44 @@ const Art = (() => {
       patch([[40,51],[51,56],[48,57],[55,68],[50,67],[56,78],[50,77],[51,83],[36,97]],ink)
       patch([[38,51],[48,56],[53,65],[48,64],[54,75],[47,72],[49,80],[37,92]],fur)
       patch([[31,69],[51,76],[46,76],[48,82],[38,94],[39,90],[27,103],[16,106]],mid)
-      patch([[0,23],[8,23],[3,35],[0,42]],stripe)
-      patch([[10,24],[17,26],[11,35],[9,42],[8,33]],shadow)
-      patch([[23,29],[29,32],[16,39]],stripe)
-      patch([[39,43],[43,47],[31,47]],stripe)
-      patch([[38,70],[51,65],[49,70],[45,72]],stripe)
-      patch([[36,78],[47,75],[47,79],[44,81]],shadow)
+      patch([[0,23],[8,23],[3,35],[0,40]],shadow)
+      patch([[9,23],[18,25],[11,35],[9,42],[7,35]],stripe)
+      patch([[21,28],[30,31],[14,43]],stripe)
+      patch([[33,34],[42,42],[36,40],[24,43]],shadow)
+      patch([[38,53],[47,49],[48,57],[45,60]],stripe)
+      patch([[38,69],[51,62],[52,67],[44,73]],stripe)
+      patch([[35,76],[51,72],[47,78],[41,81]],shadow)
       for(let i=0;i<38;i++){
         const x=Math.floor(rng()*37)
         const y=Math.round(27+x*x*.01+rng()*12)
-        stroke(x,y,x+1,y-2,rng()<.5?'#cfa78f':'#79616a')
+        stroke(x,y,x+1,y-2,rng()<.5?'#cbc5bf':'#77727d')
       }
-      // White blaze, cheeks and chin.
-      patch([[0,41],[5,55],[9,68],[20,79],[39,81],[45,85],[36,89],[40,89],[26,101],[17,105],[0,109]],cream)
-      patch([[0,48],[4,62],[10,79],[23,80],[34,87],[28,91],[30,93],[16,103],[0,106]],light)
+      // Silver cheeks and the pale markings around the eyes and whiskers.
+      patch([[0,43],[7,54],[13,71],[25,79],[42,81],[35,91],[39,89],[24,102],[0,108]],cream)
+      patch([[0,44],[5,57],[8,66],[11,77],[0,81]],mid)
+      patch([[6,74],[23,80],[29,87],[21,90],[24,92],[10,99],[0,98],[0,83]],light)
+      patch([[11,80],[32,75],[39,76],[33,81],[22,83]],shadow)
+      patch([[21,88],[43,81],[36,87],[31,88]],fur)
+      patch([[7,48],[17,40],[29,39],[36,45],[26,43],[14,48]],light)
       for(const d of [-1,1]){
-        const x=96+d*23
+        const x=96+d*21
         const y=62
-        const radius=angry?20:17+Math.floor(stage/3)
+        const radius=angry?18:15+Math.floor(stage/3)+(3-hearts)
         if(blink){
           oval(x,y,17,2,ink)
           continue
         }
-        oval(x,y, radius+3,radius+3,shadow)
-        oval(x,y+1,radius+2,radius+2,ink)
-        oval(x,y+1,radius,radius,angry?'#ff827b':'#c2aba1')
-        oval(x,y+2,radius-1,radius-1,angry?'#ffe2c8':'#fff5da')
-        const px=x+(angry?0:look),py=y+1
-        const pupil=angry?6:11-Math.floor(stage/2)
-        oval(px,py,pupil+2,pupil+2,angry?'#b11f37':'#817b65')
+        oval(x,y, radius+3,radius+2,shadow)
+        oval(x,y+1,radius+2,radius+1,ink)
+        oval(x,y+1,radius,radius-1,angry?'#ff827b':'#9d8545')
+        oval(x,y+2,radius-1,radius-2,angry?'#ffe2c8':hearts===1?'#fff4d8':'#f3d773')
+        oval(x,y+4,radius-3,radius-4,angry?'#ff6e50':hearts===1?'#e7d9c5':'#c4c064')
+        const px=x+(angry||hearts===1?0:look),py=y+1
+        const pupil=angry?5:10-Math.floor(stage/2)-(3-hearts)*2
+        oval(px,py,pupil+2,pupil+2,angry?'#b11f37':'#736442')
         oval(px,py,pupil+1,pupil+1,'#28222d')
         oval(px,py,pupil,pupil,'#090812')
-        if(!angry){
+        if(!angry && hearts>1){
           oval(px-4,py-5,2,2,'#fff9e5')
           box(px+4,py+4,2,2,'#fff3cb')
         }
@@ -349,8 +359,8 @@ const Art = (() => {
       ctx.putImageData(bg,0,0)
       const t=performance.now()/1000
       const angry=t<angryUntil
-      const blink=t%5.7>5.53 && !angry
-      const y=Math.round(Math.sin(t*1.6)*1.3)
+      const blink=t%5.7>5.53 && !angry && hearts>1 && !still.matches
+      const y=still.matches||hearts===1?0:Math.round(Math.sin(t*1.6)*1.3)
       for(let d of [-1,1]){
         for(let j=0;j<2;j++){
           const x=96+d*(69+j*9), bottom=111+j*4, top=79+j*12
@@ -368,8 +378,8 @@ const Art = (() => {
       glow(96,66,96,angry?'#ff051a':'#ff314564')
       kitten(t,angry,blink)
       ctx.restore()
-      for(let i=0;i<(angry?2200:560);i++)box(Math.random()*192,Math.random()*126,1,1,'#e68a9928')
-      if(angry || t%11.3<.1) {
+      for(let i=0;i<(angry?2200:560+(3-hearts)*340);i++)box(Math.random()*192,Math.random()*126,1,1,'#e68a9928')
+      if(!still.matches && (angry || t%11.3<.1)) {
         let y=Math.floor(Math.random()*105)
         ctx.drawImage(cat,-6,y,192,8,0,y,192,8)
         box(0,y+3,192,1,'#ffe8b575')
@@ -383,7 +393,8 @@ const Art = (() => {
     }
     draw()
     setInterval(()=>{if(!document.hidden)draw()},90)
-    return (n,angry=false)=>{
+    return (n,angry=false,remaining=3)=>{
+      hearts=remaining
       stage=n
       talkUntil=performance.now()/1000+2.4
       angryUntil=angry?talkUntil-.8:0

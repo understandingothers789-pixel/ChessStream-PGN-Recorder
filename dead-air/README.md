@@ -14,13 +14,14 @@ chess against a casual computer opponent. The game saves night access and
 the sound setting in browser storage where available.
 
 The game includes sudden audio and visual scares. Mute with the speaker
-button. The reduced motion preference suppresses the full-screen scare.
+button. With reduced motion enabled, wrong moves interrupt only the monitor
+and the final portrait appears as a still image.
 
 ## Credits
 
 Dead Air uses the repository's GPL-3.0-or-later license. The original pixel
-art and sound are drawn and synthesized in the browser. The monochrome
-interruption portrait is a generated adaptation of a supplied thumbnail.
+art and sound are drawn and synthesized in the browser. The two monochrome
+portraits were generated from cat imagery supplied for the game.
 
 - [chess.js 1.4.0](https://github.com/jhlywa/chess.js/tree/v1.4.0) supplies
   legal chess moves. Its ESM distribution is bundled as a browser script using

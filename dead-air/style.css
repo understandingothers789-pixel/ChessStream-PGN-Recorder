@@ -108,17 +108,43 @@ aside{display:flex;flex-direction:column;gap:23px}
 #progress span{flex:1;height:7px;background:#483347}
 #progress .lit{background:#ed4256;box-shadow:0 0 9px #da213c52}
 #log{color:#d3b5ae;line-height:1.1;margin-top:14px;min-height:1em}
-#interference{position:fixed;pointer-events:none;inset:0;z-index:3}
-.hit #interference{animation:damage .55s steps(4) both}
-#interference img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:auto;animation:surge .85s steps(6) both}
+.last-life #land{filter:saturate(.38) brightness(.65)}
+.last-life .case{box-shadow:inset 0 0 20px #280516,0 0 34px #c911344d}
+.last-life #hearts svg:first-child{animation:thump 1.45s ease-in-out infinite}
+@keyframes thump{0%,18%,34%,100%{transform:scale(1)}10%,26%{transform:scale(1.18)}}
+#interference{position:fixed;pointer-events:none;inset:0;z-index:3;overflow:hidden}
+#interference img{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;image-rendering:auto}
+.hit #interference{background:#000;animation:damage .95s steps(6) both}
+.intruder{animation:surge .95s steps(12) both}
+.last-life .intruder{--zoom:1.55}
 @keyframes surge{
-  0%{opacity:0;transform:scale(1)}
-  22%{opacity:.95;transform:scale(1.3)}
-  68%{opacity:1;transform:scale(1.75)}
-  100%{opacity:0;transform:scale(1.9)}
+  0%{transform:translateX(-1%) scale(1.05)}
+  10%{transform:translateX(1%) scale(1.1)}
+  72%,100%{transform:scale(var(--zoom,1.23))}
 }
-#interference{overflow:hidden}
-@keyframes damage{0%{box-shadow:inset 0 0 150px 40px #e90028;background:#d11b3344}100%{box-shadow:inset 0 0 0 0 transparent}}
+@keyframes damage{
+  0%{opacity:.68;box-shadow:inset 0 0 130px #e90028}
+  20%,77%{opacity:1}
+  100%{opacity:0}
+}
+.hit #interference:after,.lost #interference:after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,#0004 0 2px,transparent 2px 5px)
+}
+#last-heart{display:none}
+.lost #interference{background:black}
+.lost #last-heart{display:block;opacity:0;animation:reveal 1.25s .32s steps(12) forwards}
+@keyframes reveal{
+  0%{opacity:1;transform:scale(1.14) translateX(-1%)}
+  10%{opacity:1;transform:scale(1.24)}
+  100%{opacity:1;transform:scale(1.06)}
+}
+.lost dialog{margin:auto auto 4vh;background:#100d16ed;border-color:#833248}
+.lost dialog::backdrop{background:linear-gradient(transparent 46%,#06040ca8);backdrop-filter:none}
+@media (max-aspect-ratio: 1/1){
+  #interference img{width:140%;left:-20%;right:auto}
+  .lost #last-heart{top:-25%}
+}
 dialog{padding:27px;width:min(425px,92vw);color:var(--bone);background:#19121f;position:fixed}
 dialog::backdrop{background:#090610b8;backdrop-filter:blur(4px)}
 dialog h2{font:44px/.96 Jersey;margin:12px 0}
@@ -158,4 +184,8 @@ dialog h2{font:44px/.96 Jersey;margin:12px 0}
   #land{width:175%;left:-32%}
 }
 @media(max-width:360px){.controls button{padding:7px 6px;font-size:17px}.turn{font-size:17px}.turn svg{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}#interference{display:none}}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important}
+  .hit #interference{display:none}
+  .lost #last-heart{opacity:1;width:100%;left:0;max-height:55%;top:0;margin:0 auto}
+}
