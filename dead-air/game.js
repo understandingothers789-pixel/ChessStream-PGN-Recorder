@@ -121,7 +121,7 @@ function interruptFeed(warning='[get out]'){
 }
 function say(text, angry=false, levy=!free && !!nights[saved.night].levy){
   $('levy').hidden=!levy
-  $('speaker').textContent=levy?'EVIL LEVY':'MORROW'
+  $('speaker').textContent=levy?'EVIL LEVY':'MITTENS'
   document.querySelector('.camera').textContent=levy?'CAM 02':'CAM 01'
   restoreFeed()
   $('words').textContent=text
@@ -176,15 +176,19 @@ function update(){
   $('hearts').innerHTML=free?'':[0,1,2].map(i=>heart(i<lives)).join('')
   $('hearts').setAttribute('aria-label',lives+' lives remaining')
   const left=night.steps.length-Math.floor(hist.length/2)
-  $('goal').textContent=free?'Defeat Morrow':finished?'Checkmate':('Mate in '+left+(left===1?' move':' moves'))
+  $('goal').textContent=free?'Defeat Mittens':finished?'Checkmate':('Mate in '+left+(left===1?' move':' moves'))
   $('progress').innerHTML=free?'':nights.map((_,i)=>'<span class="'+(i<=saved.night?'lit':'')+'"></span>').join('')
-  $('turn').textContent=finished?'Game over':!lives?'Signal lost':document.body.classList.contains('hit')?'Rewinding…':pending?(night.levy&&!free?'Levy’s turn':'Morrow’s turn'):king?'In check':'White to move'
+  const rewinding=document.body.matches('.hit,.firing')
+  const opponent=night.levy&&!free?'Levy’s turn':'Mittens’ turn'
+  $('turn').textContent=finished?'Game over':!lives?'Signal lost':rewinding?'Rewinding…':
+    pending?opponent:king?'In check':'White to move'
   $('log').textContent=hint?'Try '+hint[0]+' → '+hint[1]:hist.length?hist.slice(-6).join('  '):free?'Standard chess · You play White':'You play as White.'
   $('hint').disabled=$('reset').disabled=!!pending || finished || !lives
   $('reply').disabled=!!pending || finished || !lives
   $('tape').disabled=$('menu').disabled=$('help').disabled=!!pending || finished || !lives
 }
 function clearSelection(){
+  Signal.clear()
   moves=[];selected=null;hint=null
   if(beforeQuestion!==null){
     say(beforeQuestion)
@@ -194,7 +198,7 @@ function clearSelection(){
 }
 function start(mode=false,night=saved.night,tape=saved.tape){
   clearTimeout(pending);pending=null;finished=false;free=mode
-  document.body.classList.remove('hit','last-life','lost')
+  document.body.classList.remove('hit','last-life','lost','firing')
   $('interference').querySelector('.intruder')?.remove()
   $('transmission').hidden=true
   if(!free){
@@ -209,6 +213,7 @@ function start(mode=false,night=saved.night,tape=saved.tape){
   update()
 }
 function modal(kicker,title,message,actions,cancel=null,archive=null){
+  Signal.clear()
   $('kicker').textContent=kicker
   $('title').textContent=title
   $('message').textContent=message
@@ -258,7 +263,7 @@ function menu(){
 $('tape').onclick=chooseTape
 $('menu').onclick=menu
 $('help').onclick=()=>modal('FIELD NOTES','How to play',free?
-  'Play a full game against Morrow. You are White. Checkmate wins. Standard chess rules apply.\n\nSelect a piece and a highlighted square, or drag to move. Hint suggests a move.':
+  'Play a full game against Mittens. You are White. Checkmate wins. Standard chess rules apply.\n\nSelect a piece and a highlighted square, or drag to move. Hint suggests a move.':
   'Three tapes. Five nights each. Tap the tape number to switch runs. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece to move. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move. Ask a question to switch cameras. The menu also offers free play.',
   [['Got it']],()=>{})
 $('reset').onclick=()=>modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>start(free)],['Cancel']],()=>{})
@@ -309,11 +314,25 @@ function staticBurst(seconds){
   source.connect(filter).connect(audio.destination)
   source.start()
 }
-function loseHeart(){
+function loseHeart(target){
   lives--
-  document.body.classList.add('hit')
   document.body.classList.toggle('last-life',lives===1)
   say(lives?nights[saved.night].misses[2-lives]:'My turn at the mic.',true)
+  if(target){
+    const duration=700
+    document.body.classList.add('firing')
+    Signal.fire(target,!$('levy').hidden,duration)
+    tone(220,1050,.22,.045,0,'triangle')
+    tone(1480,65,.46,.055,.13,'sawtooth')
+    pending=setTimeout(()=>{
+      Signal.clear()
+      document.body.classList.remove('firing')
+      scare()
+    },duration)
+  }else scare()
+}
+function scare(){
+  document.body.classList.add('hit')
   interruptFeed(['[too late]','[behind you]','[get out]'][lives])
   const ghost=$('visitor').cloneNode(false)
   ghost.removeAttribute('id')
@@ -352,7 +371,7 @@ function transmission(secret,onEnd){
   const cues=secret?[
     ['black','◀◀  REWIND     00:00:00',1350],
     ['reel','TAKE 00   /   DO NOT AIR',1600],
-    ['reel','MORROW   “Did they lose on purpose?”',2500],
+    ['reel','MITTENS   “Did they lose on purpose?”',2500],
     ['reel','EVIL LEVY   “They always do.”',2100],
     ['black','CAM 03   /   YOUR SIDE OF THE GLASS',1600],
     ['reveal','Smile. You’re the next host.',1900]
@@ -394,7 +413,7 @@ function lostEnding(){
   update()
   const actions=[['Retry night',()=>start()],['Free play',()=>start(true)]]
   if(saved.night!==nights.length-1){
-    modal('SIGNAL LOST','Morrow found you','You hear your own voice welcome the next caller. Your mouth is closed.',actions)
+    modal('SIGNAL LOST','Mittens found you','You hear your own voice welcome the next caller. Your mouth is closed.',actions)
     return
   }
   transmission(true,()=>{
@@ -437,7 +456,7 @@ function ending(){
       tone(104,28,.8,.075,0,'sawtooth')
     }
     const reason=chess.isStalemate()?'stalemate':chess.isThreefoldRepetition()?'repetition':chess.isInsufficientMaterial()?'insufficient material':'the fifty-move rule'
-    modal('END TRANSMISSION',draw?'Draw':win?'You win':'Morrow wins',
+    modal('END TRANSMISSION',draw?'Draw':win?'You win':'Mittens wins',
       draw?'Draw by '+reason+'.':'Checkmate on move '+Math.ceil(chess.history().length/2)+'.',
       [['Play again',()=>start(true)],['Story mode',()=>start(false)]])
     return
@@ -451,7 +470,7 @@ function play(move){
   tone(290,85,.12,.08,0,'triangle')
   if(chess.isGameOver() && (free || chess.isCheckmate())){ending();return}
   if(step && step.move!==move.lan){
-    loseHeart()
+    loseHeart(move.captured && wrongPiece(move.from,step) ? squares[move.to] : null)
   }else{
     pending=setTimeout(()=>{
       const reply=free?suggest():step.reply
@@ -487,6 +506,24 @@ function choose(name){
     update()
   }
 }
+function wrongPiece(from,step){
+  return from!==step.move.slice(0,2)
+}
+function hover(name){
+  if(locked())return
+  if(free || !selected || !name || chess.get(name)?.color!=='b'){
+    Signal.clear()
+  }else if($('signal').hidden && wrongPiece(selected,currentStep())){
+    Signal.warn(saved.sound?audio:null)
+  }
+}
+function squareAt(e){
+  // Pointer capture keeps events on the board even outside its bounds.
+  return document.elementFromPoint(e.clientX,e.clientY)?.closest('.square')?.dataset.square
+}
+board.onpointerleave=()=>hover(null)
+board.addEventListener('focusin',e=>{if(!drag && e.target.matches(':focus-visible'))hover(e.target.dataset.square)})
+board.addEventListener('focusout',()=>{if(!drag)hover(null)})
 board.onpointerdown=e=>{
   if(locked() || drag || e.button!==0)return
   const cell=e.target.closest('.square')
@@ -499,7 +536,11 @@ board.onpointerdown=e=>{
   board.setPointerCapture(e.pointerId)
 }
 board.onpointermove=e=>{
-  if(!drag || drag.id!==e.pointerId)return
+  if(!drag){
+    if(selected && e.pointerType!=='touch')hover(e.target.closest('.square')?.dataset.square)
+    return
+  }
+  if(drag.id!==e.pointerId)return
   if(!drag.copy){
     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return
     const copy=drag.copy=drag.img.cloneNode()
@@ -510,18 +551,31 @@ board.onpointermove=e=>{
   }
   drag.copy.style.left=e.clientX+'px'
   drag.copy.style.top=e.clientY+'px'
+  hover(squareAt(e))
 }
 function stopDrag(e){
   if(!drag || e.pointerId!==drag.id)return
   const {name,wasSelected,img,copy}=drag
   copy?.remove();img.style.visibility='';drag=null
-  if(e.type!=='pointerup')return
-  const destination=document.elementFromPoint(e.clientX,e.clientY)?.closest('.square')?.dataset.square
+  Signal.clear()
+  if(e.type!=='pointerup' || locked())return
+  const destination=squareAt(e)
   if(destination && destination!==name) choose(destination)
   else if(wasSelected&&!copy)choose(name)
 }
 board.onpointerup=board.onlostpointercapture=board.onpointercancel=stopDrag
+function cancelPick(){
+  if(locked())return
+  if(drag){
+    const pointerId=drag.id
+    stopDrag({pointerId,type:'pointercancel'})
+    if(board.hasPointerCapture(pointerId))board.releasePointerCapture(pointerId)
+  }
+  if(selected){clearSelection();update()}
+}
+window.addEventListener('blur',cancelPick)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPick()})
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!locked()){clearSelection();update()}
+  if(e.key==='Escape')cancelPick()
 })
 start()

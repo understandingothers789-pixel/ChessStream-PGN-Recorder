@@ -20,7 +20,7 @@ def build():
 
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{styles}</style>")
     scripts = []
-    for filename in ("vendor/chess-1.4.0.js", "art.js", "tapes.js", "game.js"):
+    for filename in ("vendor/chess-1.4.0.js", "art.js", "tapes.js", "signal.js", "game.js"):
         html = html.replace(f'  <script defer src="{filename}"></script>\n', "")
         script = (ROOT / filename).read_text(encoding="utf-8")
         scripts.append(f"<script>{script}</script>")

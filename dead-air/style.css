@@ -112,6 +112,7 @@ aside{display:flex;flex-direction:column;gap:23px}
 .last-life .case{box-shadow:inset 0 0 20px #280516,0 0 34px #c911344d}
 .last-life #hearts svg:first-child{animation:thump 1.45s ease-in-out infinite}
 @keyframes thump{0%,18%,34%,100%{transform:scale(1)}10%,26%{transform:scale(1.18)}}
+#signal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;image-rendering:auto}
 #interference{position:fixed;pointer-events:none;inset:0;z-index:3;overflow:hidden}
 #interference img{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;image-rendering:auto}
 .hit #interference{background:#000;animation:damage .95s steps(6) both}

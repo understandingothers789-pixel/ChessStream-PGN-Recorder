@@ -10,6 +10,7 @@
   <script defer src="vendor/chess-1.4.0.js"></script>
   <script defer src="art.js"></script>
   <script defer src="tapes.js"></script>
+  <script defer src="signal.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
@@ -38,7 +39,7 @@
       <section class="monitor">
         <div class="case">
           <div class="screen">
-            <canvas id="cat" width="192" height="126" aria-label="Morrow, a wide-eyed cream tabby kitten in a live video feed"></canvas>
+            <canvas id="cat" width="192" height="126" aria-label="Mittens, a wide-eyed cream tabby kitten in a live video feed"></canvas>
             <img id="levy" src="assets/levy.webp" alt="The Evil Levy bot stares into the camera" hidden>
             <img id="visitor" src="assets/interruption.webp" alt="A ghostly cat stares through the static" hidden>
             <span id="warning" role="status"></span>
@@ -47,7 +48,7 @@
           <div class="dial"><div></div><span></span><span></span><span></span></div>
         </div>
         <div class="dialogue">
-          <div class="name"><span id="speaker">MORROW</span> <canvas id="wave" height="16" width="60"></canvas></div>
+          <div class="name"><span id="speaker">MITTENS</span> <canvas id="wave" height="16" width="60"></canvas></div>
           <p id="words" aria-live="polite"></p>
           <button id="reply"></button>
         </div>
@@ -60,6 +61,7 @@
       </section>
     </aside>
   </main>
+  <canvas id="signal" aria-hidden="true" hidden></canvas>
   <div id="interference" aria-hidden="true">
     <img id="last-heart" src="assets/last-heart.webp" alt="">
   </div>

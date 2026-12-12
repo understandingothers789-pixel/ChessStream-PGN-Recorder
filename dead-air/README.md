@@ -1,6 +1,6 @@
 # Dead Air
 
-Levy unplugged his chess bot. It still wants a game. Join Morrow the kitten
+Levy unplugged his chess bot. It still wants a game. Join Mittens the kitten
 for three tapes of a fictional late-night broadcast starring Evil Levy.
 
 Open **index.html** in a modern browser. The game works offline. For a single
@@ -9,7 +9,7 @@ downloadable file, run `python bundle.py` and open **dist/Dead-Air.html**.
 Play White. Each tape begins with mate in one. Each night adds one move, up to mate
 in five on the final night. Click or drag a piece.
 A wrong move costs a heart and rewinds. Lose the last heart and you can retry
-that night. Ask a question beneath the monitor to switch between Morrow and
+that night. Ask a question beneath the monitor to switch between Mittens and
 the bot. Select **Back to the game** to return to the previous speaker.
 Hint shows a move. Use the tape button to select a different run or revisit
 an unlocked night. Each tape has its own five puzzles, story and sign-off.
@@ -17,10 +17,15 @@ After Night 5, choose **Next tape** to continue. The menu also offers free
 play against a casual computer opponent. The game saves unlocks per tape,
 your current night and the sound setting in browser storage where available.
 
+During puzzles, selecting the wrong piece and hovering over an opponent’s
+piece triggers TV snow and a hiss. Move away to clear the warning without
+losing a heart. If you make that capture, the host fires eye lasers at the
+square before the usual scare and rewind. Free play has no puzzle warnings.
+
 The game includes sudden audio and visual scares. Mute with the speaker
-button. With reduced motion enabled, wrong moves interrupt only the monitor
-and the final portraits appear as still images. Both wins and losses can
-trigger scares.
+button. Reduced motion turns the snow and lasers into still images and
+keeps the wrong-move portrait inside the monitor. Both wins and losses
+can trigger scares.
 
 ## Puzzle sources
 
