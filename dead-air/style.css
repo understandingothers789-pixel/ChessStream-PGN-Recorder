@@ -76,7 +76,9 @@ aside{display:flex;flex-direction:column;gap:23px}
 .screen{position:relative;border:6px solid #100b15;box-shadow:0 0 0 2px #251829,0 3px 0 2px #77576b;overflow:hidden;border-radius:9%/10%}
 .screen:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 33px 9px #02000ce3;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 3px)}
 #cat{display:block;width:100%}
-#visitor{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:auto;animation:drift 2.5s steps(20) forwards}
+#visitor{position:absolute;inset:0;background:black}
+#visitor img{width:100%;height:100%;object-fit:cover;image-rendering:auto}
+#visitor.after-miss{animation:drift 2.5s steps(20) forwards}
 #visitor:not([hidden]) ~ .camera{display:none}
 #warning{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);z-index:1;color:#dedaff;text-shadow:0 0 4px #5961ff,1px 2px #0a0910;font-size:clamp(14px,2vw,24px);white-space:nowrap}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.12)}}
@@ -115,9 +117,9 @@ aside{display:flex;flex-direction:column;gap:23px}
 #signal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;image-rendering:auto}
 #interference{position:fixed;pointer-events:none;inset:0;z-index:3;overflow:hidden}
 #interference img{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;image-rendering:auto}
-.hit #interference{background:#000;animation:damage .95s steps(6) both}
+.hit #interference:has(.intruder){background:#000;animation:damage .95s steps(6) both}
 .intruder{animation:surge .95s steps(12) both}
-.last-life .intruder{--zoom:1.55}
+.last-life .intruder{--zoom:1.14}
 @keyframes surge{
   0%{transform:translateX(-1%) scale(1.05)}
   10%{transform:translateX(1%) scale(1.1)}

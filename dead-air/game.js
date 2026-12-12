@@ -112,12 +112,19 @@ function restoreFeed(){
   $('cat').setAttribute('aria-hidden',!$('levy').hidden)
   $('levy').removeAttribute('aria-hidden')
 }
-function interruptFeed(warning='[get out]'){
+function interruptFeed(warning=''){
+  // A new hover can begin while the previous miss is still on the monitor.
+  clearTimeout(interruption)
+  const visitor=$('visitor')
+  const face=visitor.querySelector('[data-hearts="'+lives+'"]')
+  for(const image of visitor.children)image.hidden=image!==face
+  visitor.classList.toggle('after-miss',!!warning)
   $('cat').setAttribute('aria-hidden','true')
   $('levy').setAttribute('aria-hidden','true')
-  $('visitor').hidden=false
+  visitor.hidden=false
   $('warning').textContent=warning
-  interruption=setTimeout(restoreFeed,2500)
+  if(warning)interruption=setTimeout(restoreFeed,2500)
+  return face
 }
 function say(text, angry=false, levy=!free && !!nights[saved.night].levy){
   $('levy').hidden=!levy
@@ -199,7 +206,7 @@ function clearSelection(){
 function start(mode=false,night=saved.night,tape=saved.tape){
   clearTimeout(pending);pending=null;finished=false;free=mode
   document.body.classList.remove('hit','last-life','lost','firing')
-  $('interference').querySelector('.intruder')?.remove()
+  $('interference').replaceChildren()
   $('transmission').hidden=true
   if(!free){
     saved.tape=tape
@@ -333,21 +340,22 @@ function loseHeart(target){
 }
 function scare(){
   document.body.classList.add('hit')
-  interruptFeed(['[too late]','[behind you]','[get out]'][lives])
-  const ghost=$('visitor').cloneNode(false)
-  ghost.removeAttribute('id')
-  ghost.className='intruder'
+  const face=interruptFeed(['[too late]','[behind you]','[get out]'][lives])
+  const ghost=face.cloneNode(false)
+  // On the last miss the new face appears on the TV first, then takes over.
+  if(lives)ghost.className='intruder'
+  else ghost.id='last-heart'
   $('interference').append(ghost)
   staticBurst(.35)
   tone(104,28,.54,.075,0,'sawtooth')
   tone(90,36,.58,.07,.03,'triangle')
   pending=setTimeout(()=>{
-    ghost.remove()
     document.body.classList.remove('hit')
     chess.undo()
     const previous=chess.history({verbose:true}).at(-1)
     last=previous?[previous.from,previous.to]:[]
     if(lives){
+      ghost.remove()
       pending=null
       update()
       return
@@ -514,7 +522,8 @@ function hover(name){
   if(free || !selected || !name || chess.get(name)?.color!=='b'){
     Signal.clear()
   }else if($('signal').hidden && wrongPiece(selected,currentStep())){
-    Signal.warn(saved.sound?audio:null)
+    interruptFeed()
+    Signal.warn(saved.sound?audio:null,restoreFeed)
   }
 }
 function squareAt(e){

@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parent
 
 def build():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    for portrait in ("assets/interruption.webp", "assets/last-heart.webp",
+    for portrait in ("assets/interruption.webp", "assets/crooked-smile.webp",
+                     "assets/bared-teeth.webp", "assets/last-heart.webp",
                      "assets/levy.webp", "assets/off-air.webp"):
         image = b64encode((ROOT / portrait).read_bytes()).decode("ascii")
         html = html.replace(portrait, "data:image/webp;base64," + image)

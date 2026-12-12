@@ -18,9 +18,11 @@ play against a casual computer opponent. The game saves unlocks per tape,
 your current night and the sound setting in browser storage where available.
 
 During puzzles, selecting the wrong piece and hovering over an opponent’s
-piece triggers TV snow and a hiss. Move away to clear the warning without
-losing a heart. If you make that capture, the host fires eye lasers at the
-square before the usual scare and rewind. Free play has no puzzle warnings.
+piece triggers TV snow and a hiss. The monitor stays clearer than the board
+so you can see Mittens staring back. Her expression changes with each lost
+heart. Move away to restore the usual feed without losing a heart. If you
+make that capture, the host fires eye lasers at the square before the
+scare and rewind. Free play has no puzzle warnings.
 
 The game includes sudden audio and visual scares. Mute with the speaker
 button. Reduced motion turns the snow and lasers into still images and

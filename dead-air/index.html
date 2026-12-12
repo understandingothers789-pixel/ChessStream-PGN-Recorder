@@ -41,7 +41,12 @@
           <div class="screen">
             <canvas id="cat" width="192" height="126" aria-label="Mittens, a wide-eyed cream tabby kitten in a live video feed"></canvas>
             <img id="levy" src="assets/levy.webp" alt="The Evil Levy bot stares into the camera" hidden>
-            <img id="visitor" src="assets/interruption.webp" alt="A ghostly cat stares through the static" hidden>
+            <div id="visitor" hidden>
+              <img src="assets/interruption.webp" alt="Mittens stares through the static" data-hearts="3" hidden>
+              <img src="assets/crooked-smile.webp" alt="Mittens tilts her head and smiles" data-hearts="2" hidden>
+              <img src="assets/bared-teeth.webp" alt="Mittens bares rows of pointed teeth" data-hearts="1" hidden>
+              <img src="assets/last-heart.webp" alt="Mittens opens a gaping mouth" data-hearts="0" hidden>
+            </div>
             <span id="warning" role="status"></span>
             <div class="live"><span></span>LIVE</div><div class="camera">CAM 01</div>
           </div>
@@ -62,9 +67,7 @@
     </aside>
   </main>
   <canvas id="signal" aria-hidden="true" hidden></canvas>
-  <div id="interference" aria-hidden="true">
-    <img id="last-heart" src="assets/last-heart.webp" alt="">
-  </div>
+  <div id="interference" aria-hidden="true"></div>
   <section id="transmission" hidden aria-live="polite">
     <img id="off-air" src="assets/off-air.webp" alt="">
     <div id="reel"><img src="assets/levy.webp" alt=""><img src="assets/interruption.webp" alt=""></div>

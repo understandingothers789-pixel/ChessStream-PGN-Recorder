@@ -4,13 +4,15 @@ const Signal = (() => {
   const ctx=layer.getContext('2d')
   const monitor=document.getElementById('cat')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let animation,stopHiss,noise
+  let animation,stopHiss,noise,onWarningEnd
   function clear(){
     if(layer.hidden)return
     layer.hidden=true
     cancelAnimationFrame(animation)
     stopHiss?.()
     stopHiss=null
+    onWarningEnd?.()
+    onWarningEnd=null
   }
   function fit(scale){
     const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale)
@@ -48,8 +50,9 @@ const Signal = (() => {
       source.stop(audio.currentTime+.035)
     }
   }
-  function warn(audio){
+  function warn(audio,onEnd){
     if(!layer.hidden)return
+    onWarningEnd=onEnd
     layer.hidden=false
     if(audio)stopHiss=hiss(audio)
     let next=0
@@ -59,17 +62,9 @@ const Signal = (() => {
       next=now+55
       const w=innerWidth,h=innerHeight
       fit(.65)
-      // Lose the portrait completely, but leave the board and destination visible.
       ctx.fillStyle='rgba(0,0,0,.44)'
       ctx.fillRect(0,0,w,h)
-      const feed=monitor.getBoundingClientRect()
-      ctx.fillStyle='#030303'
-      ctx.fillRect(feed.left,feed.top,feed.width,feed.height)
       ctx.fillStyle='#fff'
-      // Denser, brighter noise in the CRT than over the playing surface.
-      for(let i=0;i<feed.width*feed.height/94;i++){
-        ctx.fillRect(feed.left+Math.random()*feed.width,feed.top+Math.random()*feed.height,2,2)
-      }
       for(let i=0;i<Math.min(8000,w*h/235);i++){
         const x=Math.random()*w,y=Math.random()*h
         ctx.globalAlpha=.12+Math.random()*.85
@@ -82,6 +77,13 @@ const Signal = (() => {
           ctx.globalAlpha=Math.random()*.85
           ctx.fillRect(x+j*7,y,Math.random()*13,1.7)
         }
+      }
+      // Keep the full-resolution portrait readable beneath a light dusting of snow.
+      const feed=monitor.getBoundingClientRect()
+      ctx.clearRect(feed.left,feed.top,feed.width,feed.height)
+      ctx.globalAlpha=.38
+      for(let i=0;i<feed.width*feed.height/500;i++){
+        ctx.fillRect(feed.left+Math.random()*feed.width,feed.top+Math.random()*feed.height,2,1.5)
       }
       ctx.globalAlpha=1
     }
