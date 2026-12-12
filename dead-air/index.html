@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#100d19">
-  <title>Dead Air · Midnight Chess</title>
+  <title>Mittens Is Watching · Chess Horror</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="vendor/chess-1.4.0.js"></script>
@@ -18,9 +18,9 @@
   <canvas id="land" aria-hidden="true"></canvas>
   <canvas id="crossing" hidden aria-hidden="true"></canvas>
   <header>
-    <h1><canvas id="logo" width="25" height="24" aria-hidden="true"></canvas><span>DEAD <b>AIR</b></span></h1>
+    <h1><canvas id="logo" width="25" height="24" aria-hidden="true"></canvas><span>MITTENS <b>IS WATCHING</b></span></h1>
     <nav aria-label="Game options">
-      <button id="sound" aria-pressed="true" title="Toggle sound"><i data-icon="volume"></i><span>Sound on</span></button>
+      <button id="sound" aria-pressed="true" title="Mute sound"><i data-icon="volume"></i></button>
       <button id="help" title="How to play"><i data-icon="help"></i><span>How to play</span></button>
       <button id="menu" title="Game menu" aria-label="Game menu"><i data-icon="menu"></i></button>
     </nav>
@@ -85,6 +85,8 @@
       <p id="game-credit"></p>
       <p id="game-note"></p>
     </section>
+    <div id="recordings" hidden></div>
+    <input id="save-file" type="file" accept=".json" hidden>
     <div id="choices"></div>
   </dialog>
 </body>

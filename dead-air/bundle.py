@@ -1,4 +1,4 @@
-"""Bundle Dead Air as one offline HTML file using the Python standard library."""
+"""Bundle Mittens Is Watching as one offline HTML file using the Python standard library."""
 from base64 import b64encode
 from pathlib import Path
 
@@ -31,7 +31,7 @@ def build():
                          "assets/vt323-OFL.txt", "../LICENSE"):
         license_text = (ROOT / license_path).read_text(encoding="utf-8")
         scripts.append(f"<!-- {license_path}\n{license_text} -->")
-    output = ROOT / "dist" / "Dead-Air.html"
+    output = ROOT / "dist" / "Mittens-Is-Watching.html"
     output.parent.mkdir(exist_ok=True)
     output.write_text(html.replace("</body>", "\n".join(scripts) + "\n</body>"), encoding="utf-8")
     print(output)

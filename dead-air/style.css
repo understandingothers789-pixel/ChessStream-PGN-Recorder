@@ -14,7 +14,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;z-index:2}
 button:disabled{opacity:.45;cursor:default}
 canvas,img{image-rendering:pixelated}
 button[hidden]{display:none}
-#crossing{position:fixed;pointer-events:none;z-index:-1}
+#crossing{position:absolute;left:0;pointer-events:none;z-index:-1}
 #land{position:fixed;inset:0;width:100%;height:100%;z-index:-3}
 body:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 64% 75% at center,#09091688,transparent 85%),linear-gradient(#08071155,transparent 30%,transparent 72%,#07060e99);z-index:-2}
 body:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#04000e18 0 1px,transparent 1px 4px);z-index:5}
@@ -176,7 +176,7 @@ dialog h2{font:44px/.96 Jersey;margin:12px 0}
   :root{--size:min(93vw,530px);--rail:var(--size)}
   header{height:66px;padding:0 4vw}h1{font-size:36px;gap:6px}#logo{width:36px;height:35px}
   nav{gap:14px}nav button span{display:none}nav button{padding:6px}#menu{padding:5px 7px}
-  main{display:flex;flex-direction:column;gap:16px;width:var(--size);margin:auto;padding-top:10px}
+  main{display:flex;flex-direction:column;gap:14px 0;width:var(--size);margin:auto;padding-top:10px}
   aside{display:contents}.monitor{order:-2;display:grid;grid-template-columns:38% 1fr}
   .case{padding:6px 5px 0;border-bottom:0;display:flex;flex-direction:column;justify-content:center}
   .dialogue,.mission{padding:11px 13px}.dial{height:17px}
@@ -225,4 +225,103 @@ dialog h2{font:44px/.96 Jersey;margin:12px 0}
 @media(max-width:1100px){
   .meta{font-size:18px}
   #tape:not([hidden]){padding:3px 4px}
+}
+
+/* The archive lists the reels without showing the frames that spoil them. */
+#recordings:not([hidden]){display:grid;gap:8px;margin-top:16px}
+#recordings button{
+  display:grid;grid-template-columns:42px 1fr auto;grid-template-rows:auto auto;
+  column-gap:11px;background:#271b2d;border:2px solid #73515d;text-align:left;padding:8px 12px
+}
+#recordings button:not(:disabled):hover{background:#412839;border-color:var(--gold)}
+#recordings button:disabled{opacity:1;background:#130f1b;border-color:#3a293f;color:#c5a8b2}
+#recordings span:first-child{grid-row:1/3;background:#110d17;border:1px solid #704550;border-top:5px solid #aa384b;text-align:center;font:28px Jersey}
+#recordings span:nth-child(2){font:25px/1 Jersey;white-space:normal}
+#recordings span:nth-child(3){color:var(--gold);font-size:17px;line-height:1.2}
+#recordings span:last-child{grid-column:3;grid-row:1/3;font-size:18px;color:#fa6273}
+#recordings button:disabled span:last-child{color:#b198a0}
+
+.square:focus-visible{outline:3px solid #fff5d8;outline-offset:-4px;box-shadow:inset 0 0 0 6px #492a46}
+#log{white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+@media(max-width:800px){
+  /* Reserve the dialogue rows so replies never move a selected square. */
+  #words{height:4.3em;overflow-y:auto;scrollbar-width:thin}
+  #reply{min-height:40px}
+  .mission{grid-template-columns:minmax(0,1fr) auto}
+  #log{max-width:35vw}
+}
+@media(max-width:800px) and (max-height:815px){
+  :root{--size:min(94vw,530px)}
+  #frame{width:min(100%,max(245px,100svh - 328px));margin:auto}
+  header{height:46px}
+  main{padding:5px 0 8px;gap:7px}
+  .dialogue,.mission{padding:4px 9px}
+  #words{font-size:17px;margin-top:2px}
+  #reply{height:30px;font-size:15px;min-height:0;padding-top:0}
+  .monitor{grid-template-columns:35% 1fr;margin-bottom:12px}
+  .name{font-size:18px}
+  .mission{gap:0}
+  #tape:not([hidden]){padding:2px 4px}
+  #goal{font-size:23px}
+  .play{gap:7px}
+  .controls{min-height:36px}
+  .controls button{padding:5px;font-size:17px}
+  #frame{padding:8px}
+}
+@media(max-height:650px){
+  dialog{padding:16px}
+  dialog h2{margin:5px 0;font-size:36px}
+  #choices{margin-top:12px}
+  #message{font-size:20px}
+  #recordings:not([hidden]){gap:5px;margin-top:10px}
+}
+@media(max-width:360px){
+  #kicker{font-size:19px;letter-spacing:1px}
+  #choices button{padding-inline:9px;font-size:19px}
+  #recordings button{padding:5px;column-gap:5px}
+  #recordings:not([hidden]){margin-top:6px;gap:4px}
+  #message{font-size:19px}
+  #recordings span:nth-child(2){font-size:22px}
+  #recordings span:nth-child(3){font-size:14px}
+  #recordings span:last-child{font-size:16px}
+  dialog{padding:18px}
+}
+@media(min-width:600px) and (max-height:575px) and (orientation:landscape){
+  :root{--size:max(230px,min(49vw,100svh - 105px));--rail:clamp(245px,39vw,355px)}
+  header{height:44px}
+  h1{font-size:32px}#logo{width:32px;height:32px}
+  nav{gap:12px}
+  nav button{padding:5px}
+  main{display:grid;grid-template-columns:var(--size) var(--rail);gap:18px;width:auto;padding:5px 0}
+  .play{gap:6px}
+  #frame{width:100%;padding:8px;margin:0}
+  .controls{min-height:35px;gap:6px}
+  .controls button{padding:5px 7px;font-size:17px}
+  .turn{font-size:17px}
+  .turn svg,.controls i{display:none}
+  aside{display:flex;gap:16px}
+  .monitor{display:flex;order:0;margin-bottom:0}
+  .case{padding:5px 0;background:#2b1c2b;border-bottom:3px solid #100b15}
+  .screen{margin:auto;width:min(80%,max(120px,150svh - 410px));border-width:3px}
+  .dial,#progress{display:none}
+  .dialogue,.mission{padding:5px 9px}
+  .name{font-size:18px}
+  #words{margin-top:3px;height:3.25em;overflow-y:auto;font-size:17px}
+  #reply{height:auto;min-height:21px;font-size:16px;padding-top:3px}
+  .mission{order:0;display:grid;grid-template-columns:1fr auto;gap:1px}
+  .meta{grid-column:1/3;font-size:16px}
+  #hearts svg{width:17px;height:16px}
+  #goal{font-size:22px;margin:0}
+  #log{font-size:15px;max-width:105px;margin:0}
+}
+
+/* Leave the space between the cabinets visible down to the scenery. */
+.monitor,.mission{box-shadow:0 0 0 3px var(--ink),0 10px 22px #08040f33}
+/* Keep the two-line title clear of the three icon controls on phones. */
+@media(max-width:800px){
+  h1{font-size:29px;line-height:.75}
+  h1 b{display:block;font-size:23px}
+}
+@media(min-width:801px) and (max-width:1000px){
+  h1{font-size:36px}
 }

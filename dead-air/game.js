@@ -12,35 +12,51 @@ const icons = {
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
 const freeChat={question:'How long have we played?',answer:'You asked me that last winter.'}
-const saved={tape:0,night:0,cleared:tapes.map(()=>0),sound:true,music:true,outtake:false,best:0}
-try {
-  const data=JSON.parse(localStorage.getItem('dead-air-v1'))
-  if(data){
-    if(Number.isInteger(data.tape) && tapes[data.tape]) saved.tape=data.tape
-    if(typeof data.sound==='boolean') saved.sound=data.sound
-    if(typeof data.music==='boolean') saved.music=data.music
-    saved.outtake=data.outtake===true
-    if(Number.isInteger(data.best) && data.best>=0 && data.best<=5)saved.best=data.best
-    // Older saves only recorded the highest unlocked night of the original tape.
-    saved.cleared=tapes.map(({nights},i)=>{
-      const count=data.cleared?.[i] ?? (i===0?data.unlocked:0)
-      return Number.isInteger(count)?Math.max(0,Math.min(nights.length,count)):0
-    })
-    if(Number.isInteger(data.night) && tapes[saved.tape].nights[data.night] &&
-       data.night<=saved.cleared[saved.tape]) saved.night=data.night
+// Save only a position in the known line. Rebuild the board from the tape
+// so a stale or edited save can never introduce an arbitrary chess position.
+function readProgress(data){
+  const progress={tape:0,night:0,best:0,cleared:[],stars:{},checkpoints:{},outtake:data.outtake===true}
+  if(Number.isInteger(data.best) && data.best>=0 && data.best<=5)progress.best=data.best
+  for(const [t,{nights}] of tapes.entries()){
+    const count=data.cleared?.[t] ?? (t===0?data.unlocked:0)
+    const unlocked=Number.isInteger(count)?Math.max(0,Math.min(nights.length,count)):0
+    progress.cleared.push(unlocked)
+    for(const [n,night] of nights.entries()){
+      const id=t+'-'+n
+      if(n<unlocked && data.stars?.[id]===true)progress.stars[id]=true
+      const point=data.checkpoints?.[id]
+      if(n<=unlocked && Number.isInteger(point?.turns) && point.turns>=0 &&
+          point.turns<night.steps.length && [1,2,3].includes(point.lives)){
+        progress.checkpoints[id]={turns:point.turns,lives:point.lives,assisted:point.assisted===true}
+      }
+    }
   }
-} catch {}
+  if(Number.isInteger(data.tape) && tapes[data.tape])progress.tape=data.tape
+  if(Number.isInteger(data.night) && tapes[progress.tape].nights[data.night] &&
+     data.night<=progress.cleared[progress.tape])progress.night=data.night
+  return progress
+}
+let stored
+try {stored=JSON.parse(localStorage.getItem('dead-air-v1'))} catch {}
+const saved={...readProgress(stored??{}),sound:stored?.sound!==false,music:stored?.music!==false}
+let assisted=false
+function nightId(){return saved.tape+'-'+saved.night}
+function checkpoint(turns){
+  if(run || free)return
+  if(lives && (turns || assisted || lives<3))saved.checkpoints[nightId()]={turns,lives,assisted}
+  else delete saved.checkpoints[nightId()]
+  save()
+}
 let nights=tapes[saved.tape].nights, round=saved.night, run=null
+let storageAvailable=true
 function save(){
-  try {localStorage.setItem('dead-air-v1',JSON.stringify(saved))} catch {}
+  try {localStorage.setItem('dead-air-v1',JSON.stringify(saved))} catch {storageAvailable=false}
 }
 let audio
 function enableAudio(){
   if (!saved.sound || !window.AudioContext) return
   if(!audio){
     audio=new AudioContext()
-    audio.onstatechange=soundLabel
-    soundLabel()
     startScore(audio,()=>({
       tape:saved.tape,
       hearts:lives,
@@ -48,7 +64,7 @@ function enableAudio(){
       interrupted:!$('signal').hidden || document.body.classList.contains('hit')
     }))
   }
-  if(audio.state==='suspended') audio.resume().catch(soundLabel)
+  if(audio.state==='suspended' || audio.state==='interrupted')audio.resume().catch(()=>{})
   if(purrPending)playPurr()
 }
 function tone(hz,end,duration,volume=0.04,delay=0,type='sine'){
@@ -65,13 +81,11 @@ function tone(hz,end,duration,volume=0.04,delay=0,type='sine'){
   osc.start(start);osc.stop(start+duration)
 }
 function soundLabel(){
-  const waiting=saved.sound && audio?.state==='suspended'
-  const label=waiting?'Start sound':saved.sound?'Mute sound':'Enable sound'
   const button=$('sound')
-  button.title=label
-  button.setAttribute('aria-label',label)
-  button.setAttribute('aria-pressed',saved.sound && !waiting)
-  button.innerHTML='<i>'+icon(saved.sound?'volume':'muted')+'</i><span>'+(waiting?label:saved.sound?'Sound on':'Sound off')+'</span>'
+  button.title=saved.sound?'Mute sound':'Unmute sound'
+  button.setAttribute('aria-label',button.title)
+  button.setAttribute('aria-pressed',saved.sound)
+  button.innerHTML='<i>'+icon(saved.sound?'volume':'muted')+'</i>'
 }
 soundLabel()
 // Some browsers require user activation before a downloaded page can play.
@@ -86,10 +100,6 @@ document.addEventListener('visibilitychange',()=>{
   else enableAudio()
 })
 $('sound').onclick=()=>{
-  if(saved.sound && audio?.state==='suspended'){
-    enableAudio()
-    return
-  }
   saved.sound=!saved.sound
   if (!saved.sound && audio) audio.suspend()
   enableAudio();soundLabel();save();tone(360,440,.24)
@@ -108,6 +118,7 @@ for (let row=0;row<8;row++){
   for(let col=0;col<8;col++){
     const name='abcdefgh'[col]+(8-row)
     const cell=document.createElement('button')
+    cell.tabIndex=name==='e1'?0:-1
     cell.dataset.square=name
     cell.className='square'+((row+col)%2?' dark':'')
     if(col===0) cell.innerHTML='<span>'+(8-row)+'</span>'
@@ -117,6 +128,24 @@ for (let row=0;row<8;row++){
     squares[name]=cell
   }
 }
+// The board takes one Tab stop. Moving focus also drives the capture warning.
+board.addEventListener('focusin',event=>{
+  const cell=event.target
+  if(!cell.matches('.square') || cell.tabIndex===0)return
+  board.querySelector('[tabindex="0"]').tabIndex=-1
+  cell.tabIndex=0
+})
+board.addEventListener('keydown',event=>{
+  if(event.altKey || event.ctrlKey || event.metaKey || drag)return
+  const name=event.target.dataset.square
+  if(!name)return
+  const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8}[event.key]
+  if(!offset)return
+  event.preventDefault()
+  if((offset===-1 && name[0]==='a') || (offset===1 && name[0]==='h'))return
+  const index=(8-Number(name[1]))*8+name.charCodeAt(0)-97
+  board.children[index+offset]?.focus()
+})
 const typeNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
 let interruption, snowClock, snowTimeout
 let randomSnow=false, hoverSnow=false
@@ -183,10 +212,13 @@ function update(){
         cell.append(img)
       }
       cell.dataset.piece=key
-      cell.setAttribute('aria-label',name+(piece?' '+(piece.color==='w'?'white ':'black ')+typeNames[piece.type]:' empty'))
     }
     cell.classList.toggle('selected',selected===name)
-    cell.classList.toggle('legal',moves.some(move=>move.to===name))
+    const legal=moves.some(move=>move.to===name)
+    cell.classList.toggle('legal',legal)
+    cell.setAttribute('aria-pressed',selected===name)
+    const description=piece?(piece.color==='w'?'white ':'black ')+typeNames[piece.type]:'empty'
+    cell.setAttribute('aria-label',name+' '+description+(legal?', legal target':'')+(king===name?', in check':''))
     cell.classList.toggle('last',last.includes(name))
     cell.classList.toggle('checked',name===king)
     cell.classList.toggle('hinted',!!hint && hint.includes(name))
@@ -205,6 +237,7 @@ function update(){
   $('turn').textContent=finished?'Game over':!lives?'Signal lost':rewinding?'Rewinding…':
     pending?opponent:king?'In check':'White to move'
   $('log').textContent=hint?'Try '+hint[0]+' → '+hint[1]:hist.length?hist.slice(-6).join('  '):free?'Standard chess · You play White':'You play as White.'
+  $('log').scrollLeft=$('log').scrollWidth
   $('reset').disabled=!!pending || finished || !lives
   $('hint').disabled=!!run || $('reset').disabled
   $('reply').hidden=!!run
@@ -238,12 +271,23 @@ function start(mode=false,night=saved.night,tape=saved.tape,challenge=null){
     saved.night=night
     save()
   }
-  if(!run || !round)lives=3
+  const point=!free && !run && saved.checkpoints[nightId()]
+  assisted=!!point?.assisted
+  if(!run || !round)lives=point?.lives??3
   document.body.classList.toggle('last-life',lives===1)
   last=[];clearSelection()
   chess.load(free?ChessLib.DEFAULT_POSITION:nights[night].fen)
-  if(!free && !run && nights[night].purr)playPurr()
-  say(free?'A whole game? We have all night.':nights[night].intro)
+  let line=free?'A whole game? We have all night.':nights[night].intro
+  if(point){
+    for(const step of nights[night].steps.slice(0,point.turns)){
+      chess.move(step.move)
+      const reply=chess.move(step.reply)
+      last=[reply.from,reply.to]
+      line=step.taunt
+    }
+  }
+  if(!free && !run && nights[night].purr && !point?.turns)playPurr()
+  say(line)
   update()
 }
 function modal(kicker,title,message,actions,cancel=null,archive=null){
@@ -251,6 +295,7 @@ function modal(kicker,title,message,actions,cancel=null,archive=null){
   $('kicker').textContent=kicker
   $('title').textContent=title
   $('message').textContent=message
+  $('recordings').hidden=true
   $('archive').hidden=!archive
   if(archive){
     $('game-name').textContent=archive.game
@@ -285,8 +330,9 @@ function chooseTape(){
 function chooseNight(tape){
   const {nights,title}=tapes[tape]
   const buttons=nights.slice(0,saved.cleared[tape]+1).map((night,i)=>
-    ['Night 0'+(i+1)+' · Mate in '+night.steps.length,()=>start(false,i,tape)])
-  modal('TAPE 0'+(tape+1),title,'Clear a night to unlock the next one.',[...buttons,['Back',chooseTape]],chooseTape)
+    [(saved.stars[tape+'-'+i]?'★ ':'')+'Night 0'+(i+1)+' · '+
+      (saved.checkpoints[tape+'-'+i]?'Resume':'Mate in '+night.steps.length),()=>start(false,i,tape)])
+  modal('TAPE 0'+(tape+1),title,'Clear a night to unlock the next. Earn a star with all three hearts and no hints.',[...buttons,['Back',chooseTape]],chooseTape)
 }
 // Each slot draws from the same mate distance on all three tapes. The
 // challenge owns its route and round, leaving the story bookmark untouched.
@@ -325,10 +371,87 @@ function finishRun(won){
     !won?'Caught':lives===3?'Perfect escape':'You escaped',text,
     [['New run',newRun],['Story mode',()=>start()]],null,won?run[round]:null)
 }
+// Ending playback never changes the story bookmark or an active Midnight Run.
+function archiveMenu(){
+  const total=tapes.reduce((sum,tape)=>sum+tape.nights.length,0)
+  const perfect=Object.keys(saved.stars).length
+  modal('COLLECTION  ·  '+perfect+'/'+total+' PERFECT','Tape archive',
+    'Replay an ending after you find it. Earn a star for each story night cleared without a hint or a lost heart.',
+    [['Back',menu],['Transfer save',transferMenu]],menu)
+  const list=$('recordings')
+  list.replaceChildren()
+  list.hidden=false
+  function entry(number,title,detail,unlocked,play){
+    const button=document.createElement('button')
+    button.disabled=!unlocked
+    for(const text of [number,title,detail,unlocked?'▶':'Locked']){
+      const span=document.createElement('span')
+      span.textContent=text
+      button.append(span)
+    }
+    button.setAttribute('aria-label',title+' · '+detail+(unlocked?' · Replay ending':' · Locked'))
+    button.onclick=()=>{$('modal').close();play()}
+    list.append(button)
+  }
+  tapes.forEach((tape,i)=>{
+    const unlocked=saved.cleared[i]===tape.nights.length
+    const marks=tape.nights.map((_,n)=>saved.stars[i+'-'+n]?'★':n<saved.cleared[i]?'◆':'·')
+    entry('0'+(i+1),tape.title,marks.join(' '),unlocked,()=>transmission(false,archiveMenu,tape))
+  })
+  entry('00',saved.outtake?'The replacement':'Hidden outtake',saved.outtake?'Recovered':'???',
+    saved.outtake,()=>transmission(true,archiveMenu))
+}
+function transferMenu(){
+  const info=storageAvailable?'Progress is saved in this browser.':'This browser cannot save progress automatically.'
+  modal('TAPE ARCHIVE','Transfer save',info+
+    ' Download a backup to carry your story positions, stars, endings and Midnight Run best into another copy of Mittens Is Watching.',
+    [['Back',archiveMenu],['Download save',exportSave],['Load save',pickSave]],archiveMenu)
+}
+function exportSave(){
+  const link=document.createElement('a')
+  const file={format:'dead-air-1',progress:readProgress(saved)}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}))
+  link.href=url
+  link.download='Mittens-Save.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),10000)
+  transferMenu()
+}
+function pickSave(){
+  transferMenu()
+  const input=$('save-file')
+  input.value=''
+  input.click()
+}
+$('save-file').onchange=async event=>{
+  const file=event.target.files[0]
+  if(!file)return
+  let progress
+  try{
+    if(file.size>65536)throw Error()
+    const data=JSON.parse(await file.text())
+    if(data?.format!=='dead-air-1' || !Array.isArray(data.progress?.cleared))throw Error()
+    progress=readProgress(data.progress)
+  }catch{
+    modal('TAPE ARCHIVE','Couldn’t read save','Choose a Mittens-Save.json backup.',
+      [['Back',transferMenu]],transferMenu)
+    return
+  }
+  modal('TAPE ARCHIVE','Load this save?',
+    'Resume Tape 0'+(progress.tape+1)+', Night 0'+(progress.night+1)+'. This ends the current game. The backup takes priority for matching nights. All unlocks, stars and best scores are kept.',
+    [['Cancel',transferMenu],['Load save',()=>{
+      saved.best=Math.max(saved.best,progress.best)
+      saved.outtake||=progress.outtake
+      saved.cleared=saved.cleared.map((n,i)=>Math.max(n,progress.cleared[i]))
+      Object.assign(saved.stars,progress.stars)
+      Object.assign(saved.checkpoints,progress.checkpoints)
+      start(false,progress.night,progress.tape)
+    }]],transferMenu)
+}
 function menu(){
-  modal('DEAD AIR','Game menu','',[
+  modal('MITTENS IS WATCHING','Game menu','',[
     ['Resume'],free || run?['Story mode',()=>start()]:['Free play',()=>start(true)],
-    ['Midnight Run',()=>runPrompt(menu)],
+    ['Midnight Run',()=>runPrompt(menu)],['Tape archive',archiveMenu],
     ['Choose tape',chooseTape],['Choose night',()=>chooseNight(saved.tape)],
     [saved.music?'Mute music':'Enable music',()=>{saved.music=!saved.music;save();menu()}]
   ],()=>{})
@@ -336,10 +459,13 @@ function menu(){
 $('tape').onclick=chooseTape
 $('menu').onclick=menu
 $('help').onclick=()=>run?runPrompt(()=>{}):modal('FIELD NOTES','How to play',free?
-  'Play a full game against Mittens. You are White. Checkmate wins. Standard chess rules apply.\n\nSelect a piece and a highlighted square, or drag to move. Hint suggests a move.':
-  'Three tapes. Five nights each. Tap the tape number to switch runs. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece to move. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move. Ask a question to switch cameras. The menu also offers free play.',
+  'Play a full game against Mittens. You are White. Checkmate wins. Standard chess rules apply.\n\nSelect a piece and a highlighted square, or drag to move. Use arrows and Enter on the keyboard. Hint suggests a move.':
+  'Three tapes. Five nights each. Tap the tape number to switch runs. Play White and force checkmate in the number of moves shown. Only your moves count.\n\nClick or drag a piece, or use the arrow keys and Enter. A mistake costs a heart and rewinds that move. Lose all three and retry the night.\n\nHint reveals a move. Ask a question to switch cameras. The menu also offers free play.',
   [['Got it']],()=>{})
-$('reset').onclick=()=>run?runPrompt(()=>{},true):modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>start(free)],['Cancel']],()=>{})
+$('reset').onclick=()=>run?runPrompt(()=>{},true):modal('REWIND',free?'Restart game?':'Restart night?',free?'This will clear the current game.':'Return to the opening position with three hearts.',[['Restart',()=>{
+  if(!free)delete saved.checkpoints[nightId()]
+  start(free)
+}],['Cancel']],()=>{})
 function currentStep(){
   return nights[round].steps[chess.history().length/2]
 }
@@ -366,6 +492,10 @@ function suggest(){
 }
 $('hint').onclick=()=>{
   clearSelection()
+  if(!free){
+    assisted=true
+    checkpoint(chess.history().length/2)
+  }
   const next=free?suggest().lan:currentStep().move
   hint=[next.slice(0,2),next.slice(2,4)]
   say(free?'I wouldn’t trust me if I were you.':currentStep().clue)
@@ -419,6 +549,7 @@ let missCount=0
 function loseHeart(target){
   stopPurr()
   lives--
+  checkpoint((chess.history().length-1)/2)
   // Keep the flutter recognizable but change its register and direction.
   const pitches=[1,1.58,.68,1.31,.79]
   const pitch=pitches[missCount++%pitches.length]
@@ -472,10 +603,9 @@ function scare(pitch){
     },320)
   },950)
 }
-// Only a finished game can start a transmission. Keep input locked through
-// the last cue and let start() cancel the single outstanding timer.
-function transmission(secret,onEnd){
-  const tape=tapes[saved.tape]
+// The archive can play another tape's ending without loading its position.
+function transmission(secret,onEnd,tape=tapes[saved.tape]){
+  stopPurr()
   const layer=$('transmission')
   const art=$(secret?'off-air':tape.ending)
   art.hidden=false
@@ -492,10 +622,12 @@ function transmission(secret,onEnd){
     ['reveal',tape.reveal,4400]
   ]
   document.body.classList.remove('lost')
+  document.querySelector('main').inert=true
   layer.hidden=false
   function nextCue(){
     if(!cues.length){
       layer.hidden=true
+      document.querySelector('main').inert=false
       art.hidden=true
       layer.className=''
       pending=null
@@ -541,6 +673,9 @@ function lostEnding(){
 function clearNight(){
   const night=nights[round]
   const finale=saved.night===nights.length-1
+  delete saved.checkpoints[nightId()]
+  const perfect=lives===3 && !assisted
+  if(perfect)saved.stars[nightId()]=true
   saved.cleared[saved.tape]=Math.max(saved.cleared[saved.tape],saved.night+1)
   save()
   say(night.levy?'Hold still.':'Listen.')
@@ -548,7 +683,7 @@ function clearNight(){
   pending=setTimeout(()=>{
     pending=null
     if(!finale){
-      modal('NIGHT 0'+(saved.night+1)+' CLEAR','Checkmate',night.exit,
+      modal('NIGHT 0'+(saved.night+1)+(perfect?' · ★ PERFECT':' CLEAR'),'Checkmate',night.exit,
         [['Next night',()=>start(false,saved.night+1)],['Replay',()=>start()]],null,night)
       return
     }
@@ -558,7 +693,7 @@ function clearNight(){
 function showCredits(){
   const next=(saved.tape+1)%tapes.length
   const night=nights[round]
-  modal('TAPE 0'+(saved.tape+1)+' · OFF AIR','You survived',night.exit,
+  modal('TAPE 0'+(saved.tape+1)+(lives===3 && !assisted?' · ★ PERFECT':' · OFF AIR'),'You survived',night.exit,
     [[next?'Next tape':'Play again',()=>start(false,0,next)],['Choose tape',chooseTape],
      ['Replay ending',()=>transmission(false,showCredits)]],null,night)
 }
@@ -601,6 +736,8 @@ function play(move){
   if(step && step.move!==move.lan){
     loseHeart(move.captured ? squares[move.to] : null)
   }else{
+    // A reload during the short reply delay resumes after Black's forced reply.
+    if(!free && !run)checkpoint((chess.history().length+1)/2)
     pending=setTimeout(()=>{
       const reply=free?suggest():step.reply
       const result=chess.move(reply)

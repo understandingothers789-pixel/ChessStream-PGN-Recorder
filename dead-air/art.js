@@ -1,4 +1,4 @@
-// Dead Air's pixel art is drawn at its native resolution, then scaled without smoothing.
+// Pixel art is drawn at its native resolution, then scaled without smoothing.
 const Art = (() => {
   const canvas = id => document.getElementById(id)
   const rand = seed => () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296)
@@ -142,8 +142,45 @@ const Art = (() => {
   landscape()
   window.addEventListener('resize',landscape)
 
-  // A separate low-resolution strip lets the cat disappear behind the
-  // cabinet without repainting the forest or intercepting board input.
+  // The same tabby face appears in the masthead and on the walking sprite.
+  const fur='#efc596',shade='#ae6c46',rim='#ffe1b9',bib='#fff6e6',ink='#211221'
+  function tabbyFace({box,oval,line},turn){
+    for(const d of [-1,1]){
+      for(let j=0;j<10;j++){
+        const edge=d*(10-Math.floor(j/7)),y=j-13
+        line(edge,y,edge-d*(j+1),y,rim)
+        if(j>1)line(edge-d,y,edge-d*(j-1),y,'#e58e82')
+      }
+    }
+    oval(0,0,10,9,ink)
+    oval(0,0,9,8,fur)
+    const nose=Math.round(9*(1-turn))
+    for(let j=-1;j<=1;j++){
+      const x=Math.round(nose*.62)+j*4
+      if(x<8)line(x,-7+Math.abs(j),x-j,-5+(j===0?1:0),shade,2)
+    }
+    oval(nose*.6,4,6,3,rim)
+    oval(nose,4,4,3,bib)
+    box(nose-1,3,3,1,'#915354')
+    box(nose,4,1,1,ink)
+    for(const d of [-1,1]){
+      if(d===1 && turn<.4)continue
+      const x=d<0?Math.round(4-8*turn):Math.round(10-6*turn)
+      const radius=turn>.7?3:2
+      oval(x,0,radius+1,radius+1,rim)
+      oval(x,0,radius,radius,'#281716')
+      oval(x,0,radius-1,radius-1,'#130e14')
+      box(x-1,-1,1,1,'#fff')
+      box(x+1,1,1,1,'#f4b891')
+      box(nose+d,5,1,1,'#693b35')
+      box(nose+d*2,4,1,1,'#693b35')
+      line(nose+3*d,4,nose+10*d,3,'#fff1d4bb')
+      line(nose+3*d,5,nose+9*d,7,'#fff1d4bb')
+    }
+  }
+
+  // Use one continuous world-space path. The actual foreground panels
+  // occlude the sprite, leaving the gaps between them open.
   const path=canvas('crossing'), pen=path.getContext('2d')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   let walkTimer
@@ -153,30 +190,29 @@ const Art = (() => {
   }
   window.addEventListener('resize',hideVisitor)
   function visit(){
-    const gutter=canvas('frame').getBoundingClientRect().left
-    const side=gutter>=112
-    const right=Math.random()<.5
-    const title=document.querySelector('h1').getBoundingClientRect()
-    const nav=document.querySelector('nav').getBoundingClientRect()
-    const narrow=nav.left-title.right<52
-    const width=side?gutter:narrow?innerWidth:nav.left-title.right
-    const height=side?Math.min(width*.73,innerHeight*.16):narrow?25:title.height
+    const frame=canvas('frame').getBoundingClientRect()
+    const monitor=document.querySelector('.monitor').getBoundingClientRect()
+    const mission=document.querySelector('.mission').getBoundingClientRect()
+    const width=document.documentElement.clientWidth
+    const gap=mission.top-monitor.bottom
+    const stacked=monitor.bottom<=frame.top
+    const height=stacked?Math.min(60,Math.max(34,gap*2.2)):Math.min(128,innerHeight*.16)
+    const reverse=Math.random()<.5
     path.height=40
     path.width=Math.round(width*40/height)
-    Object.assign(path.style,{
-      width:width+'px',height:height+'px',
-      left:(side?(right?innerWidth-width:0):narrow?0:title.right)+'px',
-      top:(side?innerHeight*.786-height*.875:narrow?50:title.top+6)+'px'
-    })
-    const pale=Math.random()<(side ? .24 : .48)
-    const reverse=Math.random()<.5
-    const stop=path.width*(.4+Math.random()*.23)
-    const stride=Math.min(95,Math.max(30,path.width/3))
+    // The eyes, including during the turn, pass through the open strip.
+    const center=monitor.bottom+gap/2
+    path.style.width=width+'px'
+    path.style.height=height+'px'
+    path.style.top=(scrollY+center-height*.375)+'px'
+    const margin=reverse?width-monitor.right:frame.left
+    const stop=margin>height*.7
+      ? Math.min(margin*40/height-10,Math.max(44,margin*24/height))
+      : width*(.22+Math.random()*.56)*40/height
+    const stride=stacked?55:Math.max(36,path.width/12)
     const approach=(stop+14)/stride, pause=1.5+Math.random()*1.4
     const start=performance.now()
     const {box,oval,line,glow}=tools(pen)
-    const fur=pale?'#b88778':'#100b18',shade=pale?'#6b464b':'#080510'
-    const rim=pale?'#f3cfac':'#cc5e4b',eye=pale?'#230c19':'#ffcc70'
     function paint(){
       const t=(performance.now()-start)/1000
       const rest=motion.matches
@@ -197,7 +233,7 @@ const Art = (() => {
       for(let j=1;j<=19;j++){
         const a=-21-j+3*Math.sin(j*.23+t*2), b=23-j*.95+3*Math.sin(j*.28+t*2)
         line(tx,ty-1,a,b-1,rim,2)
-        line(tx,ty,a,b,fur,3)
+        line(tx,ty,a,b,j>16?bib:j%6<2?shade:fur,3)
         tx=a;ty=b
       }
       for(const far of [true,false])for(const back of [true,false]){
@@ -209,7 +245,7 @@ const Art = (() => {
         const color=far?shade:fur
         line(hip,23,knee,28,color,3)
         line(knee,28,foot,y,color,2)
-        box(foot,y,4,2,color)
+        box(foot,y,4,2,far?rim:bib)
         if(!far){
           line(knee+2,28,foot+2,y,rim)
           box(foot+2,y,2,1,rim)
@@ -219,38 +255,11 @@ const Art = (() => {
       oval(-13,22,14,6,rim)
       oval(-13,23,14,6,fur)
       oval(-4,21,7,7,fur)
+      for(let j=0;j<3;j++)line(-22+j*5,18,-20+j*5,21+j%2,shade,2)
+      oval(-1,24,4,3,bib)
       // Rotate from profile through three-quarter view to a direct stare.
       pen.translate(Math.round(2-4*turn),Math.round(16-2*turn))
-      for(const d of [-1,1]){
-        for(let j=0;j<8;j++){
-          const edge=d*(9-Math.floor(j/3))
-          line(edge,-12+j,edge-d*j,-12+j,rim)
-          if(j>1)line(edge,-11+j,edge-d*(j-1),-11+j,fur)
-        }
-      }
-      oval(0,-1,10,8,rim)
-      oval(0,0,10,8,fur)
-      const nose=Math.round(10*(1-turn))
-      oval(nose,3,3,2,fur)
-      box(nose-1,2,2,1,'#d27672')
-      for(const d of [-1,1]){
-        if(d===1 && turn<.35)continue
-        const ex=d<0?Math.round(4-8*turn):Math.round(10-6*turn)
-        const radius=turn>.7?3:2
-        glow(ex,0,8,'#ff302977')
-        oval(ex,0,radius+1,radius+1,shade)
-        oval(ex,0,radius,radius,eye)
-        box(ex,-2,1,5,pale?'#ff4343':'#380c22')
-        box(ex-1,-1,1,1,'#fff6cf')
-        line(nose+3*d,4,nose+10*d,3,rim)
-        line(nose+3*d,5,nose+9*d,7,rim)
-      }
-      if(turn>.9){
-        line(-4,4,-2,6,shade)
-        line(4,4,2,6,shade)
-        box(-2,6,5,1,shade)
-        for(const d of [-1,1])box(3*d,5,1,2,'#ffdfaf')
-      }
+      tabbyFace({box,oval,line},turn)
       pen.restore()
     }
     path.hidden=false
@@ -320,18 +329,10 @@ const Art = (() => {
       pieces[color+kind]=sprite(shape,{'.':outline,'#':highlight,'o':body,'+':shade}).toDataURL()
     }
   }
-  const skull=[
-    '     ..........','   ..oooooooooo..','  .oo##########oo.',' .oo############oo.',
-    ' .o##############o.','.o################o.','.o################o.','.o################o.',
-    '.o##....####....##o.','.o#......##......#o.','.o#..xx..##..xx..#o.','.o#..xx..##..xx..#o.',
-    ' .o#....#..#....#o.',' .o#####....#####o.','  ..o###....###o..','    .o########o.',
-    '    .o##.##.##o.','     .o#.##.#o.','      ........'
-  ]
   const logo=canvas('logo').getContext('2d')
-  logo.drawImage(sprite(skull,{'.':'#150c17','#':'#ffebc7',o:'#c6947a',x:'#fa3646'},20,20),2,3)
-  const lt=tools(logo)
-  lt.box(0,10,4,8,'#ef374d');lt.box(20,10,4,8,'#ef374d')
-  lt.line(1,9,5,3,'#ef374d',2);lt.line(21,9,17,3,'#ef374d',2);lt.box(6,2,12,2,'#ef374d')
+  logo.translate(12,13)
+  tabbyFace(tools(logo),1)
+  document.querySelector('link[rel="icon"]').href=logo.canvas.toDataURL()
 
   function portrait(){
     const cat=canvas('cat')

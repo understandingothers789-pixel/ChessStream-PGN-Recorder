@@ -1,13 +1,15 @@
-# Dead Air
+# Mittens Is Watching
 
 Levy unplugged his chess bot. It still wants a game. Join Mittens the kitten
 for three tapes of a fictional late-night broadcast starring Evil Levy.
 
 Open **index.html** in a modern browser. The game works offline. For a single
-downloadable file, run `python bundle.py` and open **dist/Dead-Air.html**.
+downloadable file, run `python bundle.py` and open **dist/Mittens-Is-Watching.html**.
 
 Play White. Each tape begins with mate in one. Each night adds one move, up to mate
-in five on the final night. Click or drag a piece.
+in five on the final night. Click or drag a piece. To play by keyboard, tab to the
+board, use the arrow keys to move, and press Enter or Space to select a piece
+and its destination. Escape cancels the selection.
 A wrong move costs a heart and rewinds. Lose the last heart and you can retry
 that night. Ask a question beneath the monitor to switch between Mittens and
 the bot. Select **Back to the game** to return to the previous speaker.
@@ -15,8 +17,23 @@ Hint shows a move. Use the tape button to select a different run or revisit
 an unlocked night. Each tape has its own five puzzles, story and sign-off.
 After Night 5, choose **Replay ending** to see that tape’s final image again
 or **Next tape** to continue. The menu also offers free play against a casual
-computer opponent. The game saves unlocks per tape, your current night and
-audio settings in browser storage where available.
+computer opponent.
+
+## Story progress
+
+Clear a night with all three hearts and without using a hint to earn a star.
+Open **Tape archive** from the menu to see your stars and replay endings
+you’ve found. A diamond marks a night you’ve cleared without earning a star.
+
+When browser storage is available, each unfinished story night remembers your
+position, hearts and hint use across reloads and mode changes. **Restart**
+resets the current night. The game also remembers unlocks and sound settings.
+
+Browsers can give each downloaded copy separate storage. To carry progress
+over, open **Tape archive → Transfer save → Download save** in the old copy.
+Choose **Load save** in the new copy and select **Mittens-Save.json**. Both
+copies’ unlocks, stars and best scores are kept. If both have a saved position
+for the same night, the imported position takes priority.
 
 ## Midnight Run
 
@@ -24,13 +41,14 @@ Choose **Midnight Run** in the game menu for five puzzles drawn from the
 three tapes. Each round adds one move to the required mate. You have three
 hearts for the entire run and no hints. Finish with all three hearts to
 see the perfect escape. Your best number of puzzles cleared is saved
-separately. Returning to story mode restores your tape and night.
+separately. Leaving a run ends that attempt. Returning to story mode
+restores your tape and night.
 
 ## Sights and sounds
 
-Watch the edge of the forest or the space above the board. A cat sometimes
-walks past, pauses and turns to look at you. Reduced motion shows a still
-glimpse instead. The fluttering purr rises or falls in pitch after a mistake.
+Watch the forest and the gap below the monitor. Mittens sometimes walks
+behind the panels, pauses and turns to look at you. Reduced motion shows
+a still glimpse instead. The fluttering purr rises or falls in pitch after a mistake.
 
 During puzzles, hover a selected piece over the wrong enemy piece and the
 TV fills with snow and hisses. Even the right piece can have the wrong
@@ -45,7 +63,7 @@ Nights 1 through 5 respectively. These odds stay fixed throughout each puzzle. A
 you hover over the wrong target. Free play has no static.
 
 The soundtrack starts when you open the game if your browser allows it.
-Otherwise select **Start sound**, tap anywhere or press a key.
+If autoplay is blocked, the first tap, click or keypress starts the music.
 The pitch drops with each tape and the echo drifts out of tune as you lose
 hearts. Select **Mute music** in the game menu to keep just the sound effects.
 
@@ -99,7 +117,7 @@ replay the source games.
 
 ## Credits
 
-Dead Air uses the repository's GPL-3.0-or-later license. The original pixel
+Mittens Is Watching uses the repository's GPL-3.0-or-later license. The original pixel
 art, music and effects are drawn and synthesized in the browser. The cat and
 Levy portraits and the ending artwork were generated from supplied references.
 
