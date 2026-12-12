@@ -149,6 +149,10 @@ dialog{padding:27px;width:min(425px,92vw);color:var(--bone);background:#19121f;p
 dialog::backdrop{background:#090610b8;backdrop-filter:blur(4px)}
 dialog h2{font:44px/.96 Jersey;margin:12px 0}
 #message{line-height:1.16;font-size:23px;white-space:pre-line}
+#archive{margin-top:18px;padding:14px 15px;background:#100d18;border-left:3px solid var(--gold)}
+#game-name{margin:0;font:29px/1 Jersey;color:var(--gold)}
+#game-credit{color:#d7a8ab;font-size:18px;margin-top:3px}
+#game-note{font-size:20px;line-height:1.08;margin-top:9px}
 #choices{margin-top:24px;display:flex;flex-wrap:wrap;gap:13px}
 #choices button{flex:1;padding-block:12px}
 #choices button:first-child{background:#99233d;border-color:#f35060;box-shadow:inset 0 -4px #72152f,0 3px #100918}

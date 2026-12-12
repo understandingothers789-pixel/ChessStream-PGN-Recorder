@@ -11,63 +11,86 @@ const icons = {
 }
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
-// Each step pairs White's move with the defense that holds out longest.
+// Use the published finishes, including their choice among equally long defenses.
 const nights = [
   {
-    fen:'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4',
-    intro:'Still awake? Good. I need someone to play with.',
-    exit:'The host’s chair is empty. His microphone is still warm.',
+    fen:'r1bk3r/p2p1pNp/n2B1n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 w - - 0 23',
+    game:'The Immortal Game',
+    credit:'Anderssen vs. Kieseritzky · London, 1851',
+    note:'In the famous ending, White gives up both rooks and the queen. Two knights hold the exits while one bishop delivers mate.',
+    intro:'Mara left her mic on. I’d turn it off, but look at these paws.',
+    question:'Where’s Mara?',
+    answer:'In the sound booth. You can wave. She can see you through the glass.',
+    misses:['Shh. You’ll wake her.', 'Did you hear that? She’s tapping on the glass.'],
+    exit:'A voice in your headphones whispers, “It’s Mara. If you can hear me, keep playing. Don’t let him know.”',
     steps:[
-      {move:'h5f7', clue:'The queen and bishop are looking at the same pawn.'}
+      {move:'d6e7', clue:'The knights have the exits covered. Let the bishop step in.'}
     ]
   },{
-    fen:'rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6',
-    intro:'I took his queen, too. He made such a lovely sound.',
-    exit:'You unplug the monitor. A small red light comes back on.',
+    fen:'4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16',
+    game:'The Opera Game',
+    credit:'Morphy vs. Brunswick and Isouard · Paris, 1858',
+    note:'Morphy offers his queen to draw the knight away. His last two pieces, a rook and a bishop, do all the work.',
+    intro:'Your queen’s been sitting there all night. May I have her?',
+    question:'Can you hear me?',
+    answer:'Your mic’s off. I can still hear your teeth.',
+    misses:['You’re looking at the booth again.', 'One heart. It’s very loud in here.'],
+    exit:'Mara’s voice slips through the static. “He’s been practicing my voice. Whatever he says tomorrow, leave the booth shut.”',
     steps:[
-      {move:'c4f7', reply:'e8e7', clue:'Check with the bishop. Make the king step forward.', taunt:'You left your queen behind.'},
-      {move:'c3d5', clue:'Bring the other knight into the center.'}
+      {move:'b3b8', reply:'d7b8', clue:'Offer the queen on the back rank. My knight has to take her.', taunt:'Thank you. Oh. Where did that rook come from?'},
+      {move:'d1d8', clue:'The knight’s gone. Run the rook straight up the open file.'}
     ]
   },{
-    fen:'4kb1r/p2r1ppp/4q3/1B2p1B1/4P3/1Q6/PPP2PPP/2KR4 w - - 0 1',
-    intro:'Why did you unplug me? I can still see you.',
-    exit:'A voice cuts through the static. “Keep him on the board. Whatever you hear, keep playing.”',
+    fen:'rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9',
+    game:'Réti’s double check',
+    credit:'Réti vs. Tartakower · Vienna, 1910',
+    note:'The bishop uncovers a rook check and gives one of its own. It then mates on the very square where the queen fell.',
+    intro:'It’s me, Mara. He’s gone. Could you open the booth?',
+    question:'Prove it’s you.',
+    answer:'I know what you had for dinner. I sat under your chair.',
+    misses:['It’s cold in here. Please hurry.', 'I can fit a paw under the door. Can you see it?'],
+    exit:'Two voices say “Look down” in perfect unison. Under your chair, a red switch is tangled in a nest of fur.',
     steps:[
-      {move:'b5d7', reply:'e6d7', clue:'Take the rook with the bishop that pins it.', taunt:'I traded a tower for a key.'},
-      {move:'b3b8', reply:'d7c8', clue:'Send your queen straight up to the back rank.', taunt:'I can hear it turning.'},
-      {move:'b8c8', clue:'Take the queen. Your bishop guards the escape square.'}
+      {move:'d3d8', reply:'e8d8', clue:'Send the queen up the d-file to pull my king onto it.', taunt:'You used to bring me little presents like that.'},
+      {move:'d2g5', reply:'d8c7', clue:'Move the bishop so it checks alongside the rook.', taunt:'Two at once. Could you tell us apart?'},
+      {move:'g5d8', clue:'Bring that bishop back to the square where you left the queen.'}
     ]
   },{
-    fen:'4r1k1/4qpp1/8/6N1/8/8/4QPP1/6KR w - - 0 1',
-    intro:'That scratching at the door? I hear it on my side, too.',
-    exit:'The feed shows your chair. A paw reaches up behind it. One more game until sunrise.',
+    fen:'1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 21',
+    game:'The Evergreen Game',
+    credit:'Anderssen vs. Dufresne · Berlin, 1852',
+    note:'One bishop drives the king across the board. Its partner, waiting all the way back on a3, delivers the last check.',
+    intro:'Feet on the floor, please. We’re live.',
+    question:'What’s the switch for?',
+    answer:'It cuts the feed. Mara used to press it with her heel when I walked on the keys.',
+    misses:['I can see your shoe in the glass.', 'Move your foot away from it. Slowly.'],
+    exit:'You press the switch. The ON AIR sign flickers. A strip of paper crawls out of the console. “One game left.”',
     steps:[
-      {move:'h1h8', reply:'g8h8', clue:'Give up the rook to draw the king into the corner.', taunt:'One knock.'},
-      {move:'e2h5', reply:'h8g8', clue:'Slide your queen onto the file your rook just cleared.', taunt:'Two knocks.'},
-      {move:'h5h7', reply:'g8f8', clue:'Check from the square your knight protects on the h-file.', taunt:'Three. You should have locked it.'},
-      {move:'h7h8', clue:'Finish where the rook fell.'}
+      {move:'a4d7', reply:'e8d7', clue:'Take the pawn in front of the king. The queen can pay for it.', taunt:'Another queen? You’re spoiling me.'},
+      {move:'d3f5', reply:'d7e8', clue:'Step off the d-file with a bishop check. Let the rook join in.', taunt:'I heard the floorboard creak.'},
+      {move:'f5d7', reply:'e8f8', clue:'Check from d7 with that same bishop.', taunt:'Please. I hate the little click it makes.'},
+      {move:'a3e7', clue:'Your other bishop has been waiting on a3 all night.'}
     ]
   },{
-    fen:'5rk1/6pp/3Q4/6N1/8/8/3r1PPP/6K1 w - - 0 1',
-    intro:'One of us gets to leave this room. Your move.',
-    exit:'Daylight. The door swings open. The host is alive, asleep by the stairs. Behind you, an empty chair begins to purr.',
+    fen:'4r1k1/2pRP1pp/2p5/p4pN1/5Qn1/q5P1/P3PP1P/6K1 w - - 1 26',
+    game:'Philidor’s Legacy',
+    credit:'Timman vs. Short · Tilburg, 1990',
+    note:'The queen sacrifice forces Black’s own rook to shut the last escape square. Only the knight can reach inside.',
+    intro:'The audience has gone home. We could just sit here a little longer.',
+    question:'What happens if I win?',
+    answer:'Mara gets her voice back. I go back to scratching at doors.',
+    misses:['You missed on purpose. Thank you.', 'One more and we get to start over.'],
+    exit:'The booth clicks open. Mara scoops up a sleepy cream kitten. “Did he behave?” she asks. You try to say yes. You purr.',
     steps:[
-      {move:'d6e6', reply:'g8h8', clue:'Move the queen one square right to check along the diagonal.', taunt:'I can see the sun.'},
-      {move:'g5f7', reply:'h8g8', clue:'Check with the knight on the queen’s diagonal.', taunt:'Close the curtains.'},
-      {move:'f7h6', reply:'g8h8', clue:'Move the knight to the edge for a double check.', taunt:'Please.'},
-      {move:'e6g8', reply:'f8g8', clue:'Give up your queen to make the rook seal the exit.', taunt:'There is no room to breathe.'},
-      {move:'h6f7', clue:'Return the knight to f7 for a smothered mate.'}
+      {move:'f4c4', reply:'g8h8', clue:'Slide the queen left until she can check along the diagonal.', taunt:'She taught me this one.'},
+      {move:'g5f7', reply:'h8g8', clue:'Check with the knight on the queen’s diagonal.', taunt:'I used to bat the knight off the table.'},
+      {move:'f7h6', reply:'g8h8', clue:'Jump to the edge. The queen and knight can check together.', taunt:'She’d put it back and let me try again.'},
+      {move:'c4g8', reply:'e8g8', clue:'Give up the queen to make my rook close the door.', taunt:'Will you do that for me?'},
+      {move:'h6f7', clue:'Back to f7. I’ve got nowhere left to go.'}
     ]
   }
 ]
-const interviews = [
-  ['Who are you?', 'Morrow. Your host stepped out. He left me his voice.'],
-  ['Where is the host?', 'In the last row. He used to be much taller.'],
-  ['Can you see me?', 'You keep looking at the board. Look at me.'],
-  ['Who’s at the door?', 'You are. Don’t let yourself in.'],
-  ['What if I win?', 'You get your chair back. I get the next viewer.'],
-  ['How long have we played?', 'You asked me that last winter.']
-]
+const freeChat={question:'How long have we played?',answer:'You asked me that last winter.'}
 const defaults = {night:0,unlocked:0,sound:true}
 let saved = {...defaults}
 try {
@@ -167,17 +190,20 @@ function say(text, angry=false){
   $('words').textContent=text
   Art.react(free?2:saved.night,angry,lives)
 }
-let listening=false
+let beforeQuestion=null
 function replyLabel(){
-  $('reply').textContent=listening?'Back to the game':interviews[free?5:saved.night][0]
+  $('reply').textContent=beforeQuestion!==null?'Back to the game':(free?freeChat:nights[saved.night]).question
 }
 $('reply').onclick=()=>{
-  listening=!listening
-  if(listening){
+  if(beforeQuestion===null){
+    beforeQuestion=$('words').textContent
     tone(180,52,.9,.05,0,'triangle')
-    say(interviews[free?5:saved.night][1],!free && saved.night>=2)
+    say((free?freeChat:nights[saved.night]).answer,!free && saved.night===2)
     if(!free && (saved.night===0 || saved.night===3)) interruptFeed()
-  }else say(free?'Your move.':nights[saved.night].intro)
+  }else{
+    say(beforeQuestion)
+    beforeQuestion=null
+  }
   replyLabel()
 }
 function heart(full){
@@ -219,7 +245,12 @@ function update(){
   $('menu').disabled=$('help').disabled=!!pending || finished || !lives
 }
 function clearSelection(){
-  moves=[];selected=null;hint=null;listening=false;replyLabel()
+  moves=[];selected=null;hint=null
+  if(beforeQuestion!==null){
+    say(beforeQuestion)
+    beforeQuestion=null
+  }
+  replyLabel()
 }
 function start(mode=false,night=saved.night){
   clearTimeout(pending);pending=null;finished=false;free=mode
@@ -231,10 +262,16 @@ function start(mode=false,night=saved.night){
   say(free?'A whole game? We have all night.':nights[night].intro)
   update()
 }
-function modal(kicker,title,message,actions,cancel=null){
+function modal(kicker,title,message,actions,cancel=null,archive=null){
   $('kicker').textContent=kicker
   $('title').textContent=title
   $('message').textContent=message
+  $('archive').hidden=!archive
+  if(archive){
+    $('game-name').textContent=archive.game
+    $('game-credit').textContent=archive.credit
+    $('game-note').textContent=archive.note
+  }
   closeAction=cancel
   $('choices').replaceChildren()
   actions.forEach(([label,fn])=>{
@@ -314,7 +351,7 @@ function loseHeart(){
   lives--
   document.body.classList.add('hit')
   document.body.classList.toggle('last-life',lives===1)
-  say(['You left the door open.','You can stop looking at the door. I’m inside.','I heard your heartbeat. Do that again.'][lives],true)
+  say(lives?nights[saved.night].misses[2-lives]:'My turn at the mic.',true)
   interruptFeed(['[too late]','[behind you]','[get out]'][lives])
   const ghost=$('visitor').cloneNode(false)
   ghost.removeAttribute('id')
@@ -344,7 +381,7 @@ function loseHeart(){
       pending=setTimeout(()=>{
         pending=null
         update()
-        modal('SIGNAL LOST','Morrow found you','The broadcast ends. The purring doesn’t.',[['Retry night',()=>start()],['Free play',()=>start(true)]])
+        modal('SIGNAL LOST','Morrow found you','You hear your own voice welcome the next caller. Your mouth is closed.',[['Retry night',()=>start()],['Free play',()=>start(true)]])
       },1250)
     },320)
   },950)
@@ -367,11 +404,11 @@ function ending(){
   }
   const done=saved.night===nights.length-1
   saved.unlocked=Math.max(saved.unlocked,Math.min(4,saved.night+1));save()
-  say(done?'Please. Leave the light off.':'That was a lucky guess.')
+  say(['Hush.','Oh.','Meow.','Don’t.','Goodnight, Mara.'][saved.night])
   tone(220,220,.8);tone(329,329,.8,.04,.2);tone(440,440,1,.05,.4)
   setTimeout(()=>modal(done?'06:00 AM · OFF AIR':'NIGHT 0'+(saved.night+1)+' CLEAR',done?'You survived':'Checkmate',nights[saved.night].exit,
     done?[['Play again',()=>start(false,0)],['Free play',()=>start(true)]]:
-      [['Next night',()=>start(false,saved.night+1)],['Replay',()=>start()]]),750)
+      [['Next night',()=>start(false,saved.night+1)],['Replay',()=>start()]],null,nights[saved.night]),750)
 }
 function play(move){
   const step=free?null:currentStep()
@@ -389,8 +426,8 @@ function play(move){
       tone(200,60,.18,.08,0,'triangle')
       if(chess.isGameOver()){ending();return}
       if(!free) say(step.taunt)
-      else if(result.captured) say('I’ll keep that one.')
-      else if(chess.isCheck()) say('Check. Can you feel it?')
+      else if(result.captured) say('That one goes under the sofa.')
+      else if(chess.isCheck()) say('Check. I can hear your king breathing.')
       else if(chess.history().length%10===0) say('Did the sun always take this long?')
       update()
     },550)
