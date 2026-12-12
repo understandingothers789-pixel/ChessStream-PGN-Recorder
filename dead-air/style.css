@@ -203,15 +203,18 @@ dialog h2{font:44px/.96 Jersey;margin:12px 0}
 #tape:before{content:'';width:14px;height:9px;background:radial-gradient(circle at 25% 48%,#352131 1.5px,transparent 2px),radial-gradient(circle at 75% 48%,#352131 1.5px,transparent 2px),currentColor}
 #tape:hover{color:var(--bone);border-color:var(--gold)}
 #transmission:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;background:#030205;color:var(--bone);z-index:6;overflow:hidden}
-#off-air,#reel{display:none}
-.reveal #off-air{display:block;width:100%;height:100%;object-fit:contain;position:absolute;image-rendering:auto}
+.ending-art,#reel{display:none}
+.reveal .ending-art:not([hidden]){display:block;width:100%;height:100%;object-fit:contain;position:absolute;image-rendering:auto}
 #transmission:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 4px);box-shadow:inset 0 0 12vw #000;pointer-events:none}
 #caption{font:clamp(25px,4.4vw,66px)/1.1 Terminal,monospace;text-align:center;letter-spacing:.03em;padding:.15em .5em;background:#030205df;max-width:96vw;z-index:1}
 .reveal #caption,.reel #caption{position:absolute;bottom:9%;color:#ff5c62}
+.reveal #caption{bottom:2%;font-size:clamp(24px,4.4vh,48px);text-wrap:balance}
 .reel #reel{display:flex;width:min(100%,135vh);height:60vh;gap:4px;justify-content:center}
 #reel img{width:49%;object-fit:cover;image-rendering:auto;filter:grayscale(1) contrast(1.35)}
 @media(max-aspect-ratio:1/1){
-  .reveal #off-air{width:145%;max-height:80vh}
+  .reveal .ending-art:not([hidden]){width:132%;max-height:78vh}
+  .reveal #doubles{width:115%}
+  .reveal #caption{bottom:auto;top:min(82%,50% + 46vw);font-size:clamp(24px,6.5vw,38px)}
   .reel #reel{flex-direction:column;align-items:center;height:70vh}
   #reel img{height:49%;width:min(100%,50vh);object-position:50% 30%}
   .reel #caption{bottom:4%}

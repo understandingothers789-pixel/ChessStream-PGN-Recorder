@@ -12,12 +12,13 @@ const icons = {
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
 const freeChat={question:'How long have we played?',answer:'You asked me that last winter.'}
-const saved={tape:0,night:0,cleared:tapes.map(()=>0),sound:true,outtake:false}
+const saved={tape:0,night:0,cleared:tapes.map(()=>0),sound:true,music:true,outtake:false}
 try {
   const data=JSON.parse(localStorage.getItem('dead-air-v1'))
   if(data){
     if(Number.isInteger(data.tape) && tapes[data.tape]) saved.tape=data.tape
     if(typeof data.sound==='boolean') saved.sound=data.sound
+    if(typeof data.music==='boolean') saved.music=data.music
     saved.outtake=data.outtake===true
     // Older saves only recorded the highest unlocked night of the original tape.
     saved.cleared=tapes.map(({nights},i)=>{
@@ -37,16 +38,12 @@ function enableAudio(){
   if (!saved.sound || !window.AudioContext) return
   if(!audio){
     audio=new AudioContext()
-    // Closely tuned notes make the background hum pulse slowly out of phase.
-    for(const frequency of [65.4,65.67,98.1]){
-      const oscillator=audio.createOscillator()
-      const volume=audio.createGain()
-      oscillator.frequency.value=frequency
-      volume.gain.setValueAtTime(0,audio.currentTime)
-      volume.gain.linearRampToValueAtTime(.012,audio.currentTime+1.5)
-      oscillator.connect(volume).connect(audio.destination)
-      oscillator.start()
-    }
+    startScore(audio,()=>({
+      tape:saved.tape,
+      hearts:lives,
+      playing:saved.music && lives>0 && $('transmission').hidden,
+      interrupted:!$('signal').hidden || document.body.classList.contains('hit')
+    }))
   }
   if(audio.state==='suspended') audio.resume()
 }
@@ -264,7 +261,8 @@ function chooseNight(tape){
 function menu(){
   modal('DEAD AIR','Game menu','',[
     ['Resume'],[free?'Story mode':'Free play',()=>start(!free)],
-    ['Choose tape',chooseTape],['Choose night',()=>chooseNight(saved.tape)]
+    ['Choose tape',chooseTape],['Choose night',()=>chooseNight(saved.tape)],
+    [saved.music?'Mute music':'Enable music',()=>{saved.music=!saved.music;save();menu()}]
   ],()=>{})
 }
 $('tape').onclick=chooseTape
@@ -376,6 +374,8 @@ function scare(){
 function transmission(secret,onEnd){
   const tape=tapes[saved.tape]
   const layer=$('transmission')
+  const art=$(secret?'off-air':tape.ending)
+  art.hidden=false
   const cues=secret?[
     ['black','◀◀  REWIND     00:00:00',1350],
     ['reel','TAKE 00   /   DO NOT AIR',1600],
@@ -386,13 +386,14 @@ function transmission(secret,onEnd){
   ]:[
     ['black',tape.signOff,1650],
     ['black','',500],
-    ['reveal',tape.reveal,1900]
+    ['reveal',tape.reveal,4400]
   ]
   document.body.classList.remove('lost')
   layer.hidden=false
   function run(){
     if(!cues.length){
       layer.hidden=true
+      art.hidden=true
       layer.className=''
       pending=null
       onEnd()
@@ -451,7 +452,8 @@ function showCredits(){
   const next=(saved.tape+1)%tapes.length
   const night=nights[saved.night]
   modal('TAPE 0'+(saved.tape+1)+' · OFF AIR','You survived',night.exit,
-    [[next?'Next tape':'Play again',()=>start(false,0,next)],['Choose tape',chooseTape]],null,night)
+    [[next?'Next tape':'Play again',()=>start(false,0,next)],['Choose tape',chooseTape],
+     ['Replay ending',()=>transmission(false,showCredits)]],null,night)
 }
 function ending(){
   finished=true;update()

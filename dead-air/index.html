@@ -11,6 +11,7 @@
   <script defer src="art.js"></script>
   <script defer src="tapes.js"></script>
   <script defer src="signal.js"></script>
+  <script defer src="score.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
@@ -69,7 +70,10 @@
   <canvas id="signal" aria-hidden="true" hidden></canvas>
   <div id="interference" aria-hidden="true"></div>
   <section id="transmission" hidden aria-live="polite">
-    <img id="off-air" src="assets/off-air.webp" alt="">
+    <img hidden class="ending-art" id="kitten" src="assets/kitten.webp" alt="Tiny Mittens sits in a pool of light inside the grinning cat’s mouth.">
+    <img hidden class="ending-art" id="doubles" src="assets/doubles.webp" alt="Evil Levy and the cat tilt their heads together, smiling.">
+    <img hidden class="ending-art" id="rescue" src="assets/rescue.webp" alt="Inside the cat’s jaws, the real Levy cradles Mittens.">
+    <img hidden class="ending-art" id="off-air" src="assets/off-air.webp" alt="Evil Levy takes over the screen.">
     <div id="reel"><img src="assets/levy.webp" alt=""><img src="assets/interruption.webp" alt=""></div>
     <div id="caption"></div>
   </section>

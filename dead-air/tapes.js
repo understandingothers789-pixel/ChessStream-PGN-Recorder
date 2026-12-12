@@ -4,7 +4,8 @@ const tapes = [
   {
     title:'The Upload',
     signOff:'UPLOAD CANCELLED',
-    reveal:'Then who hit Publish?',
+    ending:'kitten',
+    reveal:'Then what’s purring in your lap?',
     nights:[
       {
         fen:'r1bk3r/p2p1pNp/n2B1n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 w - - 0 23',
@@ -75,7 +76,7 @@ const tapes = [
         question:'What if I win?',
         answer:'I’ll delete the video. You’ll still have the memories. So will I.',
         misses:['My paw’s going numb.', 'There’s a second button under this one.'],
-        exit:'The clock goes quiet. Your video has one view. The viewer has left a comment. “Thanks for letting me in.”',
+        exit:'Mittens taps the glass from inside the thumbnail. The purring stops. You feel a second paw reach up for the mouse.',
         steps:[
           {move:'f4c4', reply:'g8h8', clue:'Slide the queen left until she can check along the diagonal.', taunt:'Levy taught me this one.'},
           {move:'g5f7', reply:'h8g8', clue:'Check with the knight on the queen’s diagonal.', taunt:'I used to bat the knight off the table.'},
@@ -88,7 +89,8 @@ const tapes = [
   },{
     title:'Game Review',
     signOff:'REVIEW COMPLETE',
-    reveal:'Your turn to be the bot.',
+    ending:'doubles',
+    reveal:'Tilt your head.',
     nights:[
       {
         levy:true,
@@ -160,7 +162,7 @@ const tapes = [
         question:'Can I fool him?',
         answer:'He only watches the piece you move. Save something for the end.',
         misses:['There’s the hesitation I needed.', 'Your replacement is ready.'],
-        exit:'A new opponent appears in the lobby. It has your name, your rating, and a perfect record against you.',
+        exit:'You lean to the left. Both faces follow. You sit up straight. They keep leaning.',
         steps:[
           {move:'g5g7',reply:'e8g7',clue:'Break through on g7 with the queen.',taunt:'That’s a queen sacrifice. I’ve seen your videos.'},
           {move:'g1g7',reply:'g8h8',clue:'Take the knight with the rook below it.',taunt:'And there’s the rook.'},
@@ -174,7 +176,8 @@ const tapes = [
   {
     title:'Dead Air',
     signOff:'ALL CAMERAS OFF',
-    reveal:'You forgot the one behind you.',
+    ending:'rescue',
+    reveal:'Levy mouths, “Leave it on.”',
     nights:[
       {
         fen:'2r5/1p1b3k/p3p3/3pqp2/1P6/6RK/8/7R w - - 0 46',
@@ -246,7 +249,7 @@ const tapes = [
         question:'Mittens?',
         answer:'I’m right here. Chase him all the way down. I’ll pull the plug.',
         misses:['Stay for the credits.', 'You’re one mistake away from seeing the outtake.'],
-        exit:'The studio goes dark. Levy and Mittens walk out together. You watch them leave from a spot high in the corner of the ceiling.',
+        exit:'The real Levy holds Mittens close. A red sleeve brushes your shoulder and pulls the plug. Behind you, in Levy’s voice, someone says, “Good game.”',
         steps:[
           {move:'f7f6',reply:'h4g3',clue:'Move the queen down one square to check on the diagonal.',taunt:'You’re chasing me toward your side.'},
           {move:'f6g5',reply:'g3h2',clue:'Step the queen diagonally toward the king. Check on the g-file.',taunt:'I can see your clock from here.'},

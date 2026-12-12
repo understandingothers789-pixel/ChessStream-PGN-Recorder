@@ -13,9 +13,10 @@ that night. Ask a question beneath the monitor to switch between Mittens and
 the bot. Select **Back to the game** to return to the previous speaker.
 Hint shows a move. Use the tape button to select a different run or revisit
 an unlocked night. Each tape has its own five puzzles, story and sign-off.
-After Night 5, choose **Next tape** to continue. The menu also offers free
-play against a casual computer opponent. The game saves unlocks per tape,
-your current night and the sound setting in browser storage where available.
+After Night 5, choose **Replay ending** to see that tape’s final image again
+or **Next tape** to continue. The menu also offers free play against a casual
+computer opponent. The game saves unlocks per tape, your current night and
+audio settings in browser storage where available.
 
 During puzzles, selecting the wrong piece and hovering over an opponent’s
 piece triggers TV snow and a hiss. The monitor stays clearer than the board
@@ -24,8 +25,12 @@ heart. Move away to restore the usual feed without losing a heart. If you
 make that capture, the host fires eye lasers at the square before the
 scare and rewind. Free play has no puzzle warnings.
 
-The game includes sudden audio and visual scares. Mute with the speaker
-button. Reduced motion turns the snow and lasers into still images and
+The music box starts on your first click, tap or keypress. Its pitch drops
+with each tape and the echo drifts out of tune as you lose hearts. Select
+**Mute music** in the game menu to keep just the sound effects.
+
+The game includes sudden audio and visual scares. The speaker button mutes
+all audio. Reduced motion turns the snow and lasers into still images and
 keeps the wrong-move portrait inside the monitor. Both wins and losses
 can trigger scares.
 
@@ -75,8 +80,8 @@ replay the source games.
 ## Credits
 
 Dead Air uses the repository's GPL-3.0-or-later license. The original pixel
-art and sound are drawn and synthesized in the browser. The cat scare images and the
-two Evil Levy portraits were generated from supplied reference images.
+art, music and effects are drawn and synthesized in the browser. The cat and
+Levy portraits and the ending artwork were generated from supplied references.
 
 - [chess.js 1.4.0](https://github.com/jhlywa/chess.js/tree/v1.4.0) supplies
   legal chess moves. Its ESM distribution is bundled as a browser script using
