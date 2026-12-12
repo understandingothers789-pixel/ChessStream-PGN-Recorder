@@ -38,6 +38,8 @@ function enableAudio(){
   if (!saved.sound || !window.AudioContext) return
   if(!audio){
     audio=new AudioContext()
+    audio.onstatechange=soundLabel
+    soundLabel()
     startScore(audio,()=>({
       tape:saved.tape,
       hearts:lives,
@@ -45,7 +47,7 @@ function enableAudio(){
       interrupted:!$('signal').hidden || document.body.classList.contains('hit')
     }))
   }
-  if(audio.state==='suspended') audio.resume()
+  if(audio.state==='suspended') audio.resume().catch(soundLabel)
   if(purrPending)playPurr()
 }
 function tone(hz,end,duration,volume=0.04,delay=0,type='sine'){
@@ -62,18 +64,31 @@ function tone(hz,end,duration,volume=0.04,delay=0,type='sine'){
   osc.start(start);osc.stop(start+duration)
 }
 function soundLabel(){
-  $('sound').setAttribute('aria-pressed',saved.sound)
-  $('sound').innerHTML='<i>'+icon(saved.sound?'volume':'muted')+'</i><span>Sound '+(saved.sound?'on':'off')+'</span>'
-  $('sound').setAttribute('aria-label',saved.sound?'Mute sound':'Enable sound')
+  const waiting=saved.sound && audio?.state==='suspended'
+  const label=waiting?'Start sound':saved.sound?'Mute sound':'Enable sound'
+  const button=$('sound')
+  button.title=label
+  button.setAttribute('aria-label',label)
+  button.setAttribute('aria-pressed',saved.sound && !waiting)
+  button.innerHTML='<i>'+icon(saved.sound?'volume':'muted')+'</i><span>'+(waiting?label:saved.sound?'Sound on':'Sound off')+'</span>'
 }
 soundLabel()
-document.addEventListener('pointerdown',enableAudio,{once:true})
-document.addEventListener('keydown',enableAudio,{once:true})
+// Some browsers require user activation before a downloaded page can play.
+function unlockAudio(event){
+  if(!$('sound').contains(event.target) && audio?.state!=='running')enableAudio()
+}
+document.addEventListener('click',unlockAudio,true)
+document.addEventListener('keydown',unlockAudio,true)
+document.addEventListener('pointerdown',unlockAudio,true)
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)audio?.suspend()
-  else if(saved.sound)audio?.resume()
+  else enableAudio()
 })
 $('sound').onclick=()=>{
+  if(saved.sound && audio?.state==='suspended'){
+    enableAudio()
+    return
+  }
   saved.sound=!saved.sound
   if (!saved.sound && audio) audio.suspend()
   enableAudio();soundLabel();save();tone(360,440,.24)
@@ -332,7 +347,7 @@ function stopPurr(){
   purrSource?.stop()
   purrSource=null
 }
-function playPurr(delay=0){
+function playPurr(delay=0,rate=1){
   stopPurr()
   if(!audio || !saved.sound){
     purrPending=true
@@ -341,6 +356,7 @@ function playPurr(delay=0){
   purrBuffer??=makePurr(audio)
   purrSource=audio.createBufferSource()
   purrSource.buffer=purrBuffer
+  purrSource.playbackRate.value=rate
   purrSource.connect(audio.destination)
   purrSource.start(audio.currentTime+delay)
 }
@@ -351,39 +367,42 @@ function glassTaps(delay){
     tone(1540,1480,.14,.018,time)
   }
 }
+let missCount=0
 function loseHeart(target){
   stopPurr()
   lives--
+  // Cycle through small tuning changes, including across retries.
+  const pitch=[1,.91,1.07,.95,1.04][missCount++%5]
   document.body.classList.toggle('last-life',lives===1)
   say(lives?nights[saved.night].misses[2-lives]:'I heard you tap back.',true)
   if(target){
     const duration=700
     document.body.classList.add('firing')
     Signal.fire(target,!$('levy').hidden,duration)
-    tone(220,1050,.22,.045,0,'triangle')
-    tone(1480,65,.46,.055,.13,'sawtooth')
+    tone(220*pitch,1050*pitch,.22,.045,0,'triangle')
+    tone(1480*pitch,65,.46,.055,.13,'sawtooth')
     pending=setTimeout(()=>{
       Signal.clear()
       document.body.classList.remove('firing')
-      scare()
+      scare(pitch)
     },duration)
-  }else scare()
+  }else scare(pitch)
 }
-function scare(){
+function scare(pitch){
   document.body.classList.add('hit')
   const face=interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
   if(lives===2){
     glassTaps(.42)
-    playPurr(.68)
+    playPurr(.68,pitch)
   }
   const ghost=face.cloneNode(false)
   // On the last miss the new face appears on the TV first, then takes over.
   if(lives)ghost.className='intruder'
   else ghost.id='last-heart'
   $('interference').append(ghost)
-  staticBurst(.35)
-  tone(104,28,.54,.075,0,'sawtooth')
-  tone(90,36,.58,.07,.03,'triangle')
+  staticBurst(.35/pitch)
+  tone(104*pitch,28,.54/pitch,.075,0,'sawtooth')
+  tone(90*pitch,36,.58/pitch,.07,.03,'triangle')
   pending=setTimeout(()=>{
     document.body.classList.remove('hit')
     chess.undo()
@@ -572,7 +591,7 @@ function syncSnow(){
 }
 function rollSnow(){
   if(free || locked() || document.hidden || randomSnow)return
-  // Keep the odds per second independent of the length of each burst.
+  // Use the original night index throughout, even as the mate counter drops.
   if(Math.random()>=2**saved.night/100)return
   randomSnow=true
   syncSnow()
@@ -651,3 +670,4 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')cancelPick()
 })
 start()
+if(!document.hidden)enableAudio()

@@ -27,10 +27,11 @@ staring back. Watch the smile after the first missed move and listen for two tap
 
 Random static lasts a quarter of a second, even over a correct move.
 Each second of active play has a 1%, 2%, 4%, 8% or 16% chance of static on
-Nights 1 through 5 respectively. A capture warning stays active as long as
+Nights 1 through 5 respectively. These odds stay fixed throughout each puzzle. A capture warning stays active as long as
 you hover over the wrong target. Free play has no static.
 
-A music box and sustained strings start on your first click, tap or keypress.
+The soundtrack starts when you open the game if your browser allows it.
+Otherwise select **Start sound**, tap anywhere or press a key.
 The pitch drops with each tape and the echo drifts out of tune as you lose
 hearts. Select **Mute music** in the game menu to keep just the sound effects.
 
