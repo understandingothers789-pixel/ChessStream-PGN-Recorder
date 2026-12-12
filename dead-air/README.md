@@ -23,12 +23,12 @@ TV fills with snow and hisses. Even the right piece can have the wrong
 target. Move away to end the warning without losing a heart. Play the wrong
 capture and the host fires eye lasers at the square before the scare and
 rewind. The monitor stays clearer than the board so you can see Mittens
-staring back. Her expression changes with each lost heart.
+staring back. Watch the smile after the first missed move and listen for two taps.
 
-Static can also appear by itself for a second, even over a correct move.
+Random static lasts a quarter of a second, even over a correct move.
 Each second of active play has a 1%, 2%, 4%, 8% or 16% chance of static on
-Nights 1 through 5 respectively. Consecutive bursts can run together.
-Free play has neither puzzle warnings nor random static.
+Nights 1 through 5 respectively. A capture warning stays active as long as
+you hover over the wrong target. Free play has no static.
 
 A music box and sustained strings start on your first click, tap or keypress.
 The pitch drops with each tape and the echo drifts out of tune as you lose

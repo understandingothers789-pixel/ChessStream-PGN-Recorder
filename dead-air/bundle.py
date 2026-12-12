@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parent
 def build():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     for portrait in ("assets/interruption.webp", "assets/crooked-smile.webp",
-                     "assets/bared-teeth.webp", "assets/last-heart.webp",
+                     "assets/behind-glass.webp", "assets/bared-teeth.webp",
+                     "assets/last-heart.webp",
                      "assets/levy.webp", "assets/off-air.webp",
                      "assets/kitten.webp", "assets/doubles.webp", "assets/rescue.webp"):
         image = b64encode((ROOT / portrait).read_bytes()).decode("ascii")

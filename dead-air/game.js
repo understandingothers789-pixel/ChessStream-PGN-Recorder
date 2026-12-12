@@ -101,7 +101,7 @@ for (let row=0;row<8;row++){
   }
 }
 const typeNames={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
-let interruption, snowClock
+let interruption, snowClock, snowTimeout
 let randomSnow=false, hoverSnow=false
 function restoreFeed(){
   clearTimeout(interruption)
@@ -323,10 +323,17 @@ function staticBurst(seconds){
   source.connect(filter).connect(audio.destination)
   source.start()
 }
+// The same two taps identify the kitten at the glass and return after the cut.
+function glassTaps(delay){
+  for(const time of [delay,delay+.23]){
+    tone(510,345,.12,.055,time,'triangle')
+    tone(1540,1480,.14,.018,time)
+  }
+}
 function loseHeart(target){
   lives--
   document.body.classList.toggle('last-life',lives===1)
-  say(lives?nights[saved.night].misses[2-lives]:'My turn at the mic.',true)
+  say(lives?nights[saved.night].misses[2-lives]:'I heard you tap back.',true)
   if(target){
     const duration=700
     document.body.classList.add('firing')
@@ -342,7 +349,8 @@ function loseHeart(target){
 }
 function scare(){
   document.body.classList.add('hit')
-  const face=interruptFeed(['[too late]','[behind you]','[get out]'][lives])
+  const face=interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
+  if(lives===2)glassTaps(.42)
   const ghost=face.cloneNode(false)
   // On the last miss the new face appears on the TV first, then takes over.
   if(lives)ghost.className='intruder'
@@ -383,10 +391,10 @@ function transmission(secret,onEnd){
   const cues=secret?[
     ['black','◀◀  REWIND     00:00:00',1350],
     ['reel','TAKE 00   /   DO NOT AIR',1600],
-    ['reel','MITTENS   “Did they lose on purpose?”',2500],
-    ['reel','EVIL LEVY   “They always do.”',2100],
+    ['reel','MITTENS   “Who tapped back?”',2500],
+    ['reel','EVIL LEVY   “The one in the chair.”',2100],
     ['black','CAM 03   /   YOUR SIDE OF THE GLASS',1600],
-    ['reveal','Smile. You’re the next host.',1900]
+    ['reveal','Which chair?',1900]
   ]:[
     ['black',tape.signOff,1650],
     ['black','',500],
@@ -411,6 +419,7 @@ function transmission(secret,onEnd){
       tone(670,41,1.5,.057,0,'sawtooth')
       tone(691,42,1.65,.05,.035,'triangle')
       tone(90,27,1.85,.09)
+      if(!secret && tape.ending!=='doubles')glassTaps(3.35)
     }else if(scene==='reel'){
       staticBurst(.16)
       tone(180,80,.6,.035)
@@ -426,13 +435,13 @@ function lostEnding(){
   update()
   const actions=[['Retry night',()=>start()],['Free play',()=>start(true)]]
   if(saved.night!==nights.length-1){
-    modal('SIGNAL LOST','Mittens found you','You hear your own voice welcome the next caller. Your mouth is closed.',actions)
+    modal('SIGNAL LOST','Mittens found you','You take your hands off the board. In the dark glass, your reflection keeps playing. It looks up only when you tap twice.',actions)
     return
   }
   transmission(true,()=>{
     saved.outtake=true
     save()
-    modal('SECRET ENDING · TAKE 00','The replacement','Levy lifts the headphones off your ears. “You’re free,” he says. Then he puts them on the other you, still sitting at the board.',actions)
+    modal('SECRET ENDING · TAKE 00','The replacement','You get up. The other you stays seated, waiting for the next player. You tap twice on the glass. Your reflection turns up the volume.',actions)
   })
 }
 function clearNight(){
@@ -440,7 +449,7 @@ function clearNight(){
   const finale=saved.night===nights.length-1
   saved.cleared[saved.tape]=Math.max(saved.cleared[saved.tape],saved.night+1)
   save()
-  say(finale?'That’s a wrap.':'Cut.')
+  say(night.levy?'Hold still.':'Listen.')
   tone(220,220,.8);tone(329,329,.8,.04,.2);tone(440,440,1,.05,.4)
   pending=setTimeout(()=>{
     pending=null
@@ -529,16 +538,22 @@ function syncSnow(){
   }else if($('signal').hidden){
     interruptFeed()
     Signal.warn(saved.sound?audio:null,()=>{
+      clearTimeout(snowTimeout)
       randomSnow=hoverSnow=false
       restoreFeed()
     })
   }
 }
 function rollSnow(){
-  if(free || locked() || document.hidden)return
-  // Nights are zero-based. Each roll covers the next second of play.
-  randomSnow=Math.random()<2**saved.night/100
+  if(free || locked() || document.hidden || randomSnow)return
+  // Keep the odds per second independent of the length of each burst.
+  if(Math.random()>=2**saved.night/100)return
+  randomSnow=true
   syncSnow()
+  snowTimeout=setTimeout(()=>{
+    randomSnow=false
+    syncSnow()
+  },250)
 }
 function hover(name){
   if(locked() || free)return
