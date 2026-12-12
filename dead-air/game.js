@@ -534,7 +534,13 @@ function showCamera(){
   update()
 }
 function restartIntro(){
-  if(cameraPrefs.on)showCamera()
+  if(!cameraPrefs.on)return
+  pending=setTimeout(()=>{
+    pending=null
+    if(!document.hidden && !$('modal').open)showCamera()
+    else update()
+  },500)
+  update()
 }
 function restartNight(night=saved.night,tape=saved.tape){
   delete saved.checkpoints[tape+'-'+night]
@@ -660,17 +666,20 @@ function loseHeart(target){
 }
 function scare(pitch){
   document.body.classList.add('hit')
-  interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
+  const face=interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
   if(lives===2)glassTaps(.42)
   playPurr(lives===2 ? .68 : .24,pitch,pitch>1 ? .76 : 1.53)
-  // The TV is one step behind the thing that escapes from it.
-  const reveal=lives?document.querySelector('#visitor [data-hearts="'+(lives-1)+'"]'):$('second-jaw')
+  const reveal=lives?face:$('second-jaw')
   const ghost=reveal.cloneNode(false)
   ghost.hidden=false
   // On the last miss the new face appears on the TV first, then takes over.
   if(lives)ghost.className='intruder'
   else ghost.id='last-heart'
   $('interference').append(ghost)
+  const caption=document.createElement('div')
+  caption.className='scare-caption'
+  caption.textContent=lives?nights[round].misses[2-lives]:'Did you hear that?'
+  $('interference').append(caption)
   staticBurst(.35/pitch)
   tone(104*pitch,28,.54/pitch,.075,0,'sawtooth')
   tone(90*pitch,36,.58/pitch,.07,.03,'triangle')
@@ -681,6 +690,7 @@ function scare(pitch){
     last=previous?[previous.from,previous.to]:[]
     if(lives){
       ghost.remove()
+      caption.remove()
       pending=null
       update()
       return

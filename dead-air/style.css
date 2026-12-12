@@ -465,3 +465,6 @@ html[data-layout]{background:#050308;overflow:hidden}
 #pair{background:#791633}
 #camera-settings:not([hidden]){gap:5px;margin-top:9px}
 #camera-settings label{font-size:20px}
+
+.scare-caption{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);z-index:1;max-width:85%;padding:.15em .5em;text-align:center;background:#050207dd;color:#fff0df;font:clamp(24px,3vw,48px)/1.1 Terminal,monospace;text-shadow:2px 2px #791629}
+@media(max-aspect-ratio:1/1){.scare-caption{bottom:18%;font-size:clamp(21px,6vw,40px)}}

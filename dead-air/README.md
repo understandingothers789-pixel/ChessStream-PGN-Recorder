@@ -169,3 +169,7 @@ Levy portraits and the ending artwork were generated from supplied references.
   esbuild with the global name ChessLib. [BSD license](vendor/chess-LICENSE.txt)
 - [Jersey 10](assets/jersey10-OFL.txt) and [VT323](assets/vt323-OFL.txt)
   are distributed under the SIL Open Font License.
+
+## Development note
+
+The user reported 4% remaining in their five-hour usage period and switched from 6.3 Astro to 6.1 Terra for these additions.
