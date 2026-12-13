@@ -31,14 +31,19 @@ const Cameo=(()=>{
     device.value=id
     enabled.checked=settings.on===true
     duration.value=settings.seconds || 1
+    const scareDuration=el('scare-duration')
+    scareDuration.value=settings.scareSeconds || 1
     function change(){
       settings.on=enabled.checked
       settings.device=device.value
       settings.seconds=Number(duration.value)
+      settings.scareSeconds=Number(scareDuration.value)
       el('seconds').textContent=duration.value+' s'
+      el('scare-seconds').textContent=scareDuration.value+' s'
       save()
     }
     el('seconds').textContent=duration.value+' s'
+    el('scare-seconds').textContent=scareDuration.value+' s'
     function source(){
       const paired=device.value==='tattoo'
       el('pairing').hidden=!paired
@@ -46,7 +51,7 @@ const Cameo=(()=>{
       if(paired)Pairing.ready.then(()=>{if(!form.hidden && device.value==='tattoo')Pairing.report()})
       else info.textContent='Find webcams requests camera access. Video only.'
     }
-    enabled.onchange=duration.oninput=change
+    enabled.onchange=duration.oninput=scareDuration.oninput=change
     device.onchange=()=>{search++;find.disabled=false;Pairing.cancel();source();change()}
     source()
     form.hidden=false

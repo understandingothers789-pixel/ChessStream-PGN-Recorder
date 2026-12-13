@@ -127,8 +127,8 @@ aside{display:flex;flex-direction:column;gap:23px}
 #signal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;image-rendering:auto}
 #interference{position:fixed;pointer-events:none;inset:0;z-index:3;overflow:hidden}
 #interference img{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;image-rendering:auto}
-.hit #interference:has(.intruder){background:#000;opacity:0;animation:damage .72s .23s steps(6) forwards}
-.intruder{animation:surge .72s .23s steps(12) both}
+.hit #interference:has(.intruder){background:#000;opacity:0;animation:damage var(--scare-duration,1s) .23s steps(6) forwards}
+.intruder{animation:surge var(--scare-duration,1s) .23s steps(12) both}
 .last-life .intruder{--zoom:1.14}
 @keyframes surge{
   0%{transform:translateX(-1%) scale(1.05)}
@@ -564,6 +564,8 @@ html[data-layout]{background:#050308;overflow:hidden}
       <label><input type="checkbox" id="cameo-on"> Show my face on restart</label>
       <label for="duration">Time on TV <output id="seconds" for="duration"></output></label>
       <input type="range" id="duration" min="0.5" max="5" step="0.5">
+      <label for="scare-duration">Zoom-in duration <output id="scare-seconds" for="scare-duration"></output></label>
+      <input type="range" id="scare-duration" min="0.5" max="3" step="0.5">
       <label for="device">Video source</label>
       <select id="device"></select>
       <div id="pairing">
@@ -2163,14 +2165,19 @@ const Cameo=(()=>{
     device.value=id
     enabled.checked=settings.on===true
     duration.value=settings.seconds || 1
+    const scareDuration=el('scare-duration')
+    scareDuration.value=settings.scareSeconds || 1
     function change(){
       settings.on=enabled.checked
       settings.device=device.value
       settings.seconds=Number(duration.value)
+      settings.scareSeconds=Number(scareDuration.value)
       el('seconds').textContent=duration.value+' s'
+      el('scare-seconds').textContent=scareDuration.value+' s'
       save()
     }
     el('seconds').textContent=duration.value+' s'
+    el('scare-seconds').textContent=scareDuration.value+' s'
     function source(){
       const paired=device.value==='tattoo'
       el('pairing').hidden=!paired
@@ -2178,7 +2185,7 @@ const Cameo=(()=>{
       if(paired)Pairing.ready.then(()=>{if(!form.hidden && device.value==='tattoo')Pairing.report()})
       else info.textContent='Find webcams requests camera access. Video only.'
     }
-    enabled.onchange=duration.oninput=change
+    enabled.onchange=duration.oninput=scareDuration.oninput=change
     device.onchange=()=>{search++;find.disabled=false;Pairing.cancel();source();change()}
     source()
     form.hidden=false
@@ -2386,7 +2393,8 @@ const saved={...readProgress(stored??{}),layout:stored?.layout,sound:stored?.sou
 const cameraPrefs=saved.camera={
   on:stored?.camera?.on===true,
   device:stored?.camera?.device ?? 'tattoo',
-  seconds:Number.isFinite(stored?.camera?.seconds)?Math.min(5,Math.max(.5,stored.camera.seconds)):1
+  seconds:Number.isFinite(stored?.camera?.seconds)?Math.min(5,Math.max(.5,stored.camera.seconds)):1,
+  scareSeconds:Number.isFinite(stored?.camera?.scareSeconds)?Math.min(3,Math.max(.5,stored.camera.scareSeconds)):1
 }
 let assisted=false
 function nightId(){return saved.tape+'-'+saved.night}
@@ -3009,6 +3017,8 @@ function loseHeart(target){
   }else scare(pitch)
 }
 function scare(pitch){
+  const scareSeconds=Math.min(3,Math.max(.5,cameraPrefs.scareSeconds||1))
+  document.documentElement.style.setProperty('--scare-duration',scareSeconds+'s')
   document.body.classList.add('hit')
   const face=interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
   if(lives===2)glassTaps(.42)
@@ -3048,7 +3058,7 @@ function scare(pitch){
       tone(81,25,1.8,.11)
       pending=setTimeout(lostEnding,1250)
     },320)
-  },950)
+  },scareSeconds*1000+230)
 }
 // The archive can play another tape's ending without loading its position.
 function transmission(secret,onEnd,tape=tapes[saved.tape]){

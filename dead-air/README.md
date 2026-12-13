@@ -173,3 +173,5 @@ Levy portraits and the ending artwork were generated from supplied references.
 ## Development note
 
 The user reported 4% remaining in their five-hour usage period and switched from 6.3 Astro to 6.1 Terra for these additions.
+
+The fullscreen scare zoom previously animated for 0.72 seconds after a 0.23-second delay. Its duration is now configurable in Settings and defaults to 1 second.

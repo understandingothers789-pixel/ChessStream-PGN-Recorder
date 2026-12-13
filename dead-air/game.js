@@ -42,7 +42,8 @@ const saved={...readProgress(stored??{}),layout:stored?.layout,sound:stored?.sou
 const cameraPrefs=saved.camera={
   on:stored?.camera?.on===true,
   device:stored?.camera?.device ?? 'tattoo',
-  seconds:Number.isFinite(stored?.camera?.seconds)?Math.min(5,Math.max(.5,stored.camera.seconds)):1
+  seconds:Number.isFinite(stored?.camera?.seconds)?Math.min(5,Math.max(.5,stored.camera.seconds)):1,
+  scareSeconds:Number.isFinite(stored?.camera?.scareSeconds)?Math.min(3,Math.max(.5,stored.camera.scareSeconds)):1
 }
 let assisted=false
 function nightId(){return saved.tape+'-'+saved.night}
@@ -665,6 +666,8 @@ function loseHeart(target){
   }else scare(pitch)
 }
 function scare(pitch){
+  const scareSeconds=Math.min(3,Math.max(.5,cameraPrefs.scareSeconds||1))
+  document.documentElement.style.setProperty('--scare-duration',scareSeconds+'s')
   document.body.classList.add('hit')
   const face=interruptFeed(['[too late]','[don’t answer]','[tap tap]'][lives])
   if(lives===2)glassTaps(.42)
@@ -704,7 +707,7 @@ function scare(pitch){
       tone(81,25,1.8,.11)
       pending=setTimeout(lostEnding,1250)
     },320)
-  },950)
+  },scareSeconds*1000+230)
 }
 // The archive can play another tape's ending without loading its position.
 function transmission(secret,onEnd,tape=tapes[saved.tape]){
